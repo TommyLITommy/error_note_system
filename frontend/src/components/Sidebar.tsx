@@ -1,0 +1,207 @@
+import React, { useState, useEffect } from 'react'
+import { Layout, Select, Menu, Badge, Spin } from 'antd'
+import { useNavigate, useLocation } from 'react-router-dom'
+import {
+  BookOutlined,
+  UnorderedListOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  DatabaseOutlined,
+  ReadOutlined,
+} from '@ant-design/icons'
+import { getSubjects, getSubjectQuestionTypes } from '../api/questions'
+import { Subject, QuestionType } from '../types'
+import UserSwitcher from './UserSwitcher'
+import { useAuth } from '../contexts/AuthContext'
+import { useQuestionFilter } from '../contexts/QuestionFilterContext'
+
+const { Sider } = Layout
+const { Option } = Select
+
+interface SidebarProps {
+  selectedSubject: number | null
+  selectedQuestionType: number | null
+  onSubjectChange: (subjectId: number) => void
+  onQuestionTypeChange: (typeId: number) => void
+  collapsed: boolean
+  onCollapse: (collapsed: boolean) => void
+}
+
+const Sidebar: React.FC<SidebarProps> = ({
+  selectedSubject,
+  selectedQuestionType,
+  onSubjectChange,
+  onQuestionTypeChange,
+  collapsed,
+  onCollapse,
+}) => {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [subjects, setSubjects] = useState<Subject[]>([])
+  const [questionTypes, setQuestionTypes] = useState<QuestionType[]>([])
+  const [loading, setLoading] = useState(false)
+  const { user, sessionKey } = useAuth()
+  const { typeCountVersion } = useQuestionFilter()
+
+  const navKey = location.pathname.startsWith('/review') ? 'review' : 'bank'
+
+  useEffect(() => {
+    const loadSubjects = async () => {
+      try {
+        const res = await getSubjects()
+        if (res.code === 200 && res.data?.subjects) {
+          setSubjects(res.data.subjects)
+          if (res.data.subjects.length > 0 && !selectedSubject) {
+            onSubjectChange(res.data.subjects[0].id)
+          }
+        }
+      } catch (err) {
+        console.error('加载科目失败', err)
+      }
+    }
+    loadSubjects()
+  }, [])
+
+  useEffect(() => {
+    if (!selectedSubject) return
+    const loadTypes = async () => {
+      setLoading(true)
+      setQuestionTypes([])
+      try {
+        const res = await getSubjectQuestionTypes(selectedSubject)
+        if (res.code === 200 && res.data?.question_types) {
+          setQuestionTypes(res.data.question_types)
+        }
+      } catch (err) {
+        console.error('加载题型失败', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadTypes()
+  }, [selectedSubject, user?.id, user?.role, sessionKey, typeCountVersion])
+
+  const handleSubjectChange = (value: number) => {
+    onSubjectChange(value)
+    onQuestionTypeChange(0)
+  }
+
+  const typeMenuItems = [
+    {
+      key: '0',
+      icon: <UnorderedListOutlined />,
+      label: <span>全部题型</span>,
+    },
+    ...questionTypes.map((qt) => ({
+      key: qt.id.toString(),
+      icon: <UnorderedListOutlined />,
+      label: (
+        <div className="flex items-center justify-between w-full">
+          <span>{qt.name}</span>
+          <Badge
+            count={qt.question_count || 0}
+            size="small"
+            className="ml-2"
+            title={user?.role === 'admin' ? '公共错题数量' : '我的错题 + 公共错题（去重）'}
+          />
+        </div>
+      ),
+    })),
+  ]
+
+  const navItems = [
+    {
+      key: 'bank',
+      icon: <DatabaseOutlined />,
+      label: '错题库',
+    },
+    {
+      key: 'review',
+      icon: <ReadOutlined />,
+      label: '错题复习',
+    },
+  ]
+
+  const selectedTypeKeys =
+    selectedQuestionType === null || selectedQuestionType === 0
+      ? ['0']
+      : [selectedQuestionType.toString()]
+
+  return (
+    <Sider
+      trigger={null}
+      collapsible
+      collapsed={collapsed}
+      width={260}
+      className="bg-white border-r border-gray-200 min-h-screen"
+    >
+      <UserSwitcher collapsed={collapsed} />
+
+      <div className="p-4 border-b border-gray-200">
+        {!collapsed && (
+          <>
+            <div className="flex items-center mb-3">
+              <BookOutlined className="text-blue-600 text-lg mr-2" />
+              <span className="font-bold text-gray-800">错题管理系统</span>
+            </div>
+            <Select
+              value={selectedSubject || undefined}
+              onChange={handleSubjectChange}
+              className="w-full"
+              placeholder="选择科目"
+            >
+              {subjects.map((s) => (
+                <Option key={s.id} value={s.id}>
+                  {s.icon} {s.name}
+                </Option>
+              ))}
+            </Select>
+          </>
+        )}
+        {collapsed && (
+          <div className="flex justify-center">
+            <BookOutlined className="text-blue-600 text-xl" />
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end px-2 py-1">
+        {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
+          className: 'trigger text-gray-500 cursor-pointer hover:text-blue-600',
+          onClick: () => onCollapse(!collapsed),
+        })}
+      </div>
+
+      {!collapsed && (
+        <Menu
+          mode="inline"
+          selectedKeys={[navKey]}
+          onClick={({ key }) => navigate(key === 'review' ? '/review' : '/')}
+          items={navItems}
+          className="border-0 border-b border-gray-100"
+        />
+      )}
+
+      <div className="px-2">
+        {!collapsed && (
+          <div className="text-xs text-gray-400 px-4 py-2">题型筛选</div>
+        )}
+        {loading ? (
+          <div className="flex justify-center py-8">
+            <Spin size="small" />
+          </div>
+        ) : (
+          <Menu
+            mode="inline"
+            selectedKeys={selectedTypeKeys}
+            onClick={({ key }) => onQuestionTypeChange(parseInt(key, 10))}
+            items={typeMenuItems}
+            className="border-0"
+          />
+        )}
+      </div>
+    </Sider>
+  )
+}
+
+export default Sidebar
