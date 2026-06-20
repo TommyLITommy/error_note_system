@@ -101,6 +101,48 @@ ehthumbs.db
 Thumbs.db
 Desktop.ini
 
+# ========== Android (frontend_android) ==========
+frontend_android/.gradle/
+frontend_android/local.properties
+frontend_android/**/build/
+frontend_android/.idea/
+frontend_android/**/*.iml
+frontend_android/.externalNativeBuild/
+frontend_android/.cxx/
+frontend_android/captures/
+frontend_android/.kotlin/
+# 签名密钥（切勿提交）
+*.jks
+*.keystore
+# 构建产物
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ========== iOS (frontend_ios) ==========
+frontend_ios/**/DerivedData/
+frontend_ios/**/build/
+frontend_ios/**/*.xcuserstate
+frontend_ios/**/xcuserdata/
+frontend_ios/**/*.xcodeproj/xcuserdata/
+frontend_ios/**/*.xcodeproj/project.xcworkspace/xcuserdata/
+frontend_ios/**/*.xcworkspace/xcuserdata/
+frontend_ios/**/Pods/
+frontend_ios/**/Carthage/Build/
+frontend_ios/.swiftpm/xcode/package.xcworkspace/xcuserdata/
+# 构建产物
+frontend_ios/**/*.ipa
+frontend_ios/**/*.dSYM
+frontend_ios/**/*.dSYM.zip
+# Xcode 临时文件
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.hmap
+
 # ========== 其他 ==========
 *.log
 *.tmp
