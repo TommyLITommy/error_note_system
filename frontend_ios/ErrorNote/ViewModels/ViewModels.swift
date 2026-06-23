@@ -41,12 +41,7 @@ final class AppViewModel: ObservableObject {
 
     func refreshUser() async {
         authLoading = true
-        do {
-            user = try await repo.getMe()
-        } catch {
-            user = nil
-            toastMessage = error.localizedDescription
-        }
+        user = try? await repo.getMe()
         authLoading = false
     }
 

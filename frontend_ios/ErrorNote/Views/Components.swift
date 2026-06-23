@@ -18,7 +18,8 @@ struct HtmlContentView: UIViewRepresentable {
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        webView.loadHTMLString(wrapHtmlForWebView(content), baseURL: nil)
+        let baseURL = ImageStorage.webViewBaseURL()
+        webView.loadHTMLString(wrapHtmlForWebView(content), baseURL: baseURL)
     }
 }
 

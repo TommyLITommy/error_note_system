@@ -23,6 +23,8 @@ struct AddQuestionSheet: View {
     @State private var batchJson = ""
     @State private var loading = false
     @State private var errorMsg: String?
+    @State private var successMsg: String?
+    @State private var prefsLoaded = false
 
     var body: some View {
         NavigationStack {
@@ -80,6 +82,24 @@ struct AddQuestionSheet: View {
                 if let errorMsg {
                     Section { Text(errorMsg).foregroundStyle(.red) }
                 }
+                if let successMsg {
+                    Section { Text(successMsg).foregroundStyle(.green) }
+                }
+            }
+            .onAppear {
+                guard !prefsLoaded else { return }
+                let saved = AddQuestionPrefStore.load()
+                subjectId = saved.subjectId ?? appVM.selectedSubject ?? appVM.subjects.first?.id
+                difficulty = saved.difficulty
+                if let sid = subjectId {
+                    Task {
+                        questionTypes = (try? await ErrorNoteRepository.shared.getQuestionTypes(subjectId: sid)) ?? []
+                        if let tid = saved.questionTypeId, questionTypes.contains(where: { $0.id == tid }) {
+                            typeId = tid
+                        }
+                    }
+                }
+                prefsLoaded = true
             }
             .navigationTitle("导入错题")
             .toolbar {
@@ -97,6 +117,8 @@ struct AddQuestionSheet: View {
             errorMsg = "请选择科目和题型"; return
         }
         loading = true
+        errorMsg = nil
+        successMsg = nil
         defer { loading = false }
 
         do {
@@ -121,8 +143,11 @@ struct AddQuestionSheet: View {
                     subject_id: sid, question_type_id: tid, difficulty: difficulty, items: items
                 ))
             }
+            AddQuestionPrefStore.save(subjectId: sid, questionTypeId: tid, difficulty: difficulty)
+            title = ""; answer = ""; analysis = ""; personalNote = ""
+            batchText = ""; batchJson = ""
+            successMsg = "保存成功，可继续添加下一题"
             onSuccess()
-            dismiss()
         } catch {
             errorMsg = error.localizedDescription
         }
@@ -208,7 +233,7 @@ struct ExportPdfSheet: View {
                 question_type_id: questionTypeId > 0 ? questionTypeId : nil,
                 count: count,
                 shuffle: shuffle
-            ))
+            ), isAdmin: appVM.isAdmin)
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("错题导出_\(Int(Date().timeIntervalSince1970)).pdf")
             try data.write(to: url)
             exportedURL = url
