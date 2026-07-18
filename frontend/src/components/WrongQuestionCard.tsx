@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons'
 import { PublicWrongBank, UserPrivateWrong } from '../types'
 import HtmlContent from './HtmlContent'
+import { questionCardPrivate, questionCardPublic } from '../styles/ui'
 
 interface WrongQuestionCardProps {
   item: PublicWrongBank | UserPrivateWrong
@@ -46,9 +47,7 @@ const WrongQuestionCard: React.FC<WrongQuestionCardProps> = ({
 
   return (
     <Card
-      className={`question-card mb-4 transition-all duration-200 ${
-        isPrivate ? 'question-card--private' : 'question-card--public'
-      }`}
+      className={isPrivate ? questionCardPrivate : questionCardPublic}
       title={
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

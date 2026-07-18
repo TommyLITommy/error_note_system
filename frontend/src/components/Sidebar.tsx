@@ -23,6 +23,7 @@ import { Subject, QuestionType } from '../types'
 import UserSwitcher from './UserSwitcher'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuestionFilter } from '../contexts/QuestionFilterContext'
+import { appSider, brandLogo, brandSub, brandTitle } from '../styles/ui'
 
 const { Sider } = Layout
 const { Option } = Select
@@ -248,23 +249,23 @@ const Sidebar: React.FC<SidebarProps> = ({
       collapsible
       collapsed={collapsed}
       width={280}
-      className="app-sider"
+      className={appSider}
     >
       {/* 品牌区 */}
       <div className="px-4 pt-5 pb-4">
         {!collapsed ? (
           <div className="flex items-center gap-3 px-1">
-            <div className="brand-logo">
+            <div className={brandLogo}>
               <BookOutlined />
             </div>
             <div className="min-w-0">
-              <div className="brand-title">错题管理系统</div>
-              <div className="brand-sub">Error Notebook</div>
+              <div className={brandTitle}>错题管理系统</div>
+              <div className={brandSub}>Error Notebook</div>
             </div>
           </div>
         ) : (
           <div className="flex justify-center">
-            <div className="brand-logo">
+            <div className={brandLogo}>
               <BookOutlined />
             </div>
           </div>

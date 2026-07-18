@@ -2,230 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================= 全局基础 ================= */
+/* ================= 全局基础（无法用 className 挂到业务节点的部分） ================= */
 
-html,
-body,
-#root {
-  height: 100%;
+@layer base {
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+
+  body {
+    @apply m-0 p-0 text-slate-800 antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+    background-color: #eef1f8;
+    background-image:
+      radial-gradient(640px 320px at 6% -4%, rgba(99, 102, 241, 0.1), transparent 60%),
+      radial-gradient(760px 380px at 98% -2%, rgba(168, 85, 247, 0.08), transparent 55%),
+      radial-gradient(680px 460px at 50% 110%, rgba(59, 130, 246, 0.07), transparent 60%);
+    background-attachment: fixed;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-indigo-500/20;
+  }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-  color: #1e293b;
-  background-color: #eef1f8;
-  background-image:
-    radial-gradient(640px 320px at 6% -4%, rgba(99, 102, 241, 0.1), transparent 60%),
-    radial-gradient(760px 380px at 98% -2%, rgba(168, 85, 247, 0.08), transparent 55%),
-    radial-gradient(680px 460px at 50% 110%, rgba(59, 130, 246, 0.07), transparent 60%);
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: rgba(99, 102, 241, 0.2);
-}
-
-/* 滚动条 */
+/* 滚动条（webkit 伪元素，Tailwind 无法直接表达） */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c3cad8;
-  border-radius: 8px;
+  @apply bg-slate-300 rounded-lg;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  @apply bg-slate-400;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
+/* ================= Ant Design 深层覆盖（必须用选择器穿透组件内部） ================= */
+
 .ant-layout {
-  background: transparent;
+  @apply bg-transparent;
 }
 
-/* ================= 侧边栏 ================= */
-
-.app-sider.ant-layout-sider {
-  background: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(14px);
-  border-right: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 6px 0 28px -18px rgba(15, 23, 42, 0.18);
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
+/* 侧边栏：布局已用 Tailwind；此处只覆盖 antd 内部结构 */
 .app-sider .ant-layout-sider-children {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
+  @apply flex flex-col min-h-full;
 }
 
-/* 品牌标识 */
-.brand-logo {
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  color: #ffffff;
-  font-size: 20px;
-  box-shadow: 0 8px 18px -6px rgba(99, 102, 241, 0.55);
-}
-
-.brand-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.brand-sub {
-  margin-top: 1px;
-  font-size: 10px;
-  color: #94a3b8;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* 侧边栏菜单 */
 .app-sider .ant-menu {
-  background: transparent;
+  @apply bg-transparent;
 }
 
 .app-sider .ant-menu-inline .ant-menu-item {
-  border-radius: 10px;
-  margin-inline: 10px;
+  @apply rounded-[10px] mx-2.5 transition-colors duration-200;
   width: calc(100% - 20px);
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .app-sider .ant-menu-inline .ant-menu-item:hover {
-  background: rgba(99, 102, 241, 0.08);
-  color: #4338ca;
+  @apply bg-indigo-500/10 text-indigo-700;
 }
 
 .app-sider .ant-menu-inline .ant-menu-item-selected {
   background: linear-gradient(90deg, rgba(99, 102, 241, 0.14), rgba(139, 92, 246, 0.1));
-  color: #4338ca;
-  font-weight: 600;
+  @apply text-indigo-700 font-semibold;
 }
 
-/* 题型计数徽标 */
 .app-sider .ant-menu-item .ant-badge-count {
-  background: #eef0fb;
-  color: #4f46e5;
-  box-shadow: none;
-  font-weight: 600;
+  @apply bg-[#eef0fb] text-indigo-600 font-semibold shadow-none;
 }
 
 .app-sider .ant-menu-item-selected .ant-badge-count {
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #ffffff;
+  @apply text-white;
 }
 
-/* 用户面板头像 */
-.user-avatar {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 4px 10px -3px rgba(99, 102, 241, 0.5);
-}
-
-.user-avatar--admin {
-  background: linear-gradient(135deg, #f59e0b, #f97316);
-  box-shadow: 0 4px 10px -3px rgba(245, 158, 11, 0.5);
-}
-
-/* ================= 页面容器与页头 ================= */
-
-.page-container {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 20px;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 16px 40px -20px rgba(15, 23, 42, 0.14);
-  padding: 28px;
-  min-height: calc(100vh - 48px);
-}
-
-.page-header-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  color: #ffffff;
-  font-size: 22px;
-  box-shadow: 0 10px 22px -8px rgba(99, 102, 241, 0.6);
-}
-
-.page-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: 0.01em;
-}
-
-.page-subtitle {
-  margin: 3px 0 0;
-  font-size: 13px;
-  color: #64748b;
-}
-
-/* ================= 列表底色 ================= */
-
-.question-list-surface {
-  background: linear-gradient(180deg, #f7f9fd 0%, #f1f4fb 100%);
-  border: 1px solid #e5eaf3;
-  border-radius: 16px;
-  padding: 20px;
-}
-
-/* ================= 错题卡片 ================= */
-
+/* 错题卡片：antd Card 内部子节点 */
 .question-card.ant-card {
-  border: 1px solid rgba(226, 232, 240, 0.95) !important;
-  border-radius: 16px !important;
-  background: #ffffff !important;
+  @apply !border-slate-200/95 !rounded-2xl !bg-white overflow-hidden
+    transition-[transform,box-shadow,border-color] duration-250;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.05),
     0 10px 28px -14px rgba(15, 23, 42, 0.14) !important;
-  overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .question-card.ant-card:hover {
-  transform: translateY(-3px);
-  border-color: #c7d2fe !important;
+  @apply -translate-y-[3px] !border-indigo-200;
   box-shadow:
     0 4px 8px rgba(15, 23, 42, 0.05),
     0 18px 44px -16px rgba(79, 70, 229, 0.28) !important;
@@ -233,170 +100,117 @@ body {
 
 .question-card.ant-card .ant-card-head {
   background: linear-gradient(180deg, #fafbff 0%, #f3f5fc 100%) !important;
-  border-bottom: 1px solid #e8edf6 !important;
-  min-height: 50px;
+  @apply !border-b !border-[#e8edf6] min-h-[50px];
 }
 
 .question-card.ant-card .ant-card-body {
-  background: #ffffff !important;
+  @apply !bg-white;
 }
 
 .question-card.ant-card .ant-card-actions {
-  background: #fafbfe !important;
-  border-top: 1px solid #e8edf6 !important;
+  @apply !bg-[#fafbfe] !border-t !border-[#e8edf6];
 }
 
 .question-card.ant-card .ant-card-actions > li {
-  margin: 8px 0;
+  @apply my-2;
 }
 
 .question-card.ant-card .ant-card-actions .ant-btn {
-  border-radius: 8px;
-  color: #64748b;
-  transition: all 0.2s ease;
+  @apply rounded-lg text-slate-500 transition-all duration-200;
 }
 
 .question-card.ant-card .ant-card-actions .ant-btn:hover {
-  color: #4f46e5;
-  background: rgba(99, 102, 241, 0.08);
+  @apply text-indigo-600 bg-indigo-500/10;
 }
 
 .question-card.ant-card .ant-card-actions .ant-btn-dangerous:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.08);
+  @apply text-red-500 bg-red-500/10;
 }
 
-.question-card--private {
-  border-left: 4px solid #6366f1 !important;
-}
-
-.question-card--public {
-  border-left: 4px solid #a855f7 !important;
-}
-
-/* ================= 复习页 ================= */
-
-.review-panel {
-  border-radius: 16px;
-  transition: all 0.3s ease;
-}
-
-.review-timer {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(99, 102, 241, 0.28);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
-  color: #4f46e5;
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-/* ================= antd 细节润色 ================= */
-
-/* 主按钮：品牌渐变 */
+/* 主按钮 / Tabs / 分页 / 进度 / 弹窗 / Alert */
 .ant-btn-primary {
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  border: none;
+  @apply border-0 font-medium transition-all duration-200;
   box-shadow: 0 4px 14px -4px rgba(99, 102, 241, 0.55);
-  font-weight: 500;
-  transition: all 0.2s ease;
 }
 
 .ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
   background: linear-gradient(135deg, #5255ec 0%, #7c4def 100%) !important;
   box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.65);
-  transform: translateY(-1px);
+  @apply -translate-y-px;
 }
 
 .ant-btn-primary:disabled,
 .ant-btn-primary.ant-btn-disabled {
-  background: #e2e8f0;
-  box-shadow: none;
+  @apply bg-slate-200 shadow-none;
 }
 
-/* Tabs */
 .ant-tabs-top > .ant-tabs-nav::before {
-  border-bottom: 1px solid #e6ebf3;
+  @apply border-b border-[#e6ebf3];
 }
 
 .ant-tabs .ant-tabs-tab {
-  font-size: 15px;
-  transition: color 0.2s ease;
+  @apply text-[15px] transition-colors duration-200;
 }
 
 .ant-tabs .ant-tabs-tab:hover {
-  color: #6366f1;
+  @apply text-indigo-500;
 }
 
 .ant-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #4338ca !important;
-  font-weight: 600;
+  @apply !text-indigo-700 font-semibold;
 }
 
 .ant-tabs .ant-tabs-ink-bar {
-  height: 3px;
-  border-radius: 3px;
+  @apply h-[3px] rounded-[3px];
   background: linear-gradient(90deg, #6366f1, #8b5cf6);
 }
 
-/* 分页 */
 .ant-pagination .ant-pagination-item {
-  border-radius: 8px;
-  transition: all 0.2s ease;
+  @apply rounded-lg transition-all duration-200;
 }
 
 .ant-pagination .ant-pagination-item-active {
-  border-color: transparent;
+  @apply border-transparent;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
   box-shadow: 0 4px 10px -3px rgba(99, 102, 241, 0.5);
 }
 
-.ant-pagination .ant-pagination-item-active a {
-  color: #ffffff;
-}
-
+.ant-pagination .ant-pagination-item-active a,
 .ant-pagination .ant-pagination-item-active:hover a {
-  color: #ffffff;
+  @apply text-white;
 }
 
-/* 进度条 */
 .ant-progress .ant-progress-bg {
   background: linear-gradient(90deg, #6366f1, #8b5cf6) !important;
 }
 
-/* 弹窗 */
 .ant-modal .ant-modal-content {
-  border-radius: 16px !important;
-  overflow: hidden;
+  @apply !rounded-2xl overflow-hidden;
   box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.3) !important;
 }
 
 .ant-modal .ant-modal-title {
-  font-size: 16px;
-  font-weight: 700;
+  @apply text-base font-bold;
 }
 
-/* 提示条 */
 .ant-alert {
-  border-radius: 12px;
+  @apply rounded-xl;
 }
 
-/* 富文本内容 */
+/* 富文本（伪元素 / 子选择器） */
 .rich-content img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
-  margin: 8px 0;
+  @apply max-w-full h-auto rounded-[10px] my-2;
   box-shadow: 0 2px 10px -3px rgba(15, 23, 42, 0.15);
 }
 
 .rich-editor [contenteditable]:empty::before {
   content: attr(data-placeholder);
-  color: #bfbfbf;
-  pointer-events: none;
+  @apply text-[#bfbfbf] pointer-events-none;
+}
+
+/* 检查器高亮：运行时动态加到任意 DOM 上，需保留全局 class */
+.antd-hover-highlight {
+  outline: 2px solid #6366f1 !important;
+  outline-offset: 2px;
 }

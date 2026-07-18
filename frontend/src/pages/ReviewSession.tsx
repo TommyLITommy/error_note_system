@@ -24,6 +24,14 @@ import { useQuestionTimer } from '../hooks/useQuestionTimer'
 import { PublicWrongBank, UserPrivateWrong } from '../types'
 import HtmlContent from '../components/HtmlContent'
 import ExportPdfModal from '../components/ExportPdfModal'
+import {
+  pageContainer,
+  pageHeaderIcon,
+  pageSubtitle,
+  pageTitle,
+  reviewPanel,
+  reviewTimer,
+} from '../styles/ui'
 
 type ReviewSource = 'private' | 'public'
 type ReviewItem = UserPrivateWrong | PublicWrongBank
@@ -172,7 +180,7 @@ const ReviewSession: React.FC = () => {
 
   if (!selectedSubject) {
     return (
-      <div className="page-container">
+      <div className={pageContainer}>
         <Empty description="请先在左侧选择科目" className="py-20" />
       </div>
     )
@@ -182,16 +190,16 @@ const ReviewSession: React.FC = () => {
     <div
       ref={containerRef}
       tabIndex={-1}
-      className="page-container outline-none"
+      className={`${pageContainer} outline-none`}
     >
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <div className="flex items-center gap-4">
-          <div className="page-header-icon">
+          <div className={pageHeaderIcon}>
             <ReadOutlined />
           </div>
           <div>
-            <h1 className="page-title">错题复习</h1>
-            <p className="page-subtitle">
+            <h1 className={pageTitle}>错题复习</h1>
+            <p className={pageSubtitle}>
               空格显示/隐藏答案 · ← → 切换题目 · 换题后计时自动归零
             </p>
           </div>
@@ -260,7 +268,7 @@ const ReviewSession: React.FC = () => {
               )}
             </div>
             <div className="flex items-center gap-4">
-              <span className="review-timer">
+              <span className={reviewTimer}>
                 <ClockCircleOutlined />
                 {timerText}
               </span>
@@ -277,7 +285,9 @@ const ReviewSession: React.FC = () => {
           <Progress percent={progressPercent} showInfo={false} className="mb-4" />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[420px]">
-            <section className="review-panel border border-slate-200 bg-gradient-to-b from-indigo-50/60 to-white p-6 flex flex-col">
+            <section
+              className={`${reviewPanel} border border-slate-200 bg-gradient-to-b from-indigo-50/60 to-white p-6 flex flex-col`}
+            >
               <h2 className="text-sm font-semibold text-indigo-400 mb-3 uppercase tracking-wider">
                 题目
               </h2>
@@ -294,7 +304,7 @@ const ReviewSession: React.FC = () => {
             </section>
 
             <section
-              className={`review-panel border p-6 flex flex-col transition-all duration-300 ${
+              className={`${reviewPanel} border p-6 flex flex-col ${
                 showAnswer
                   ? 'border-emerald-300 bg-gradient-to-b from-emerald-50/80 to-white'
                   : 'border-dashed border-slate-300 bg-slate-50'

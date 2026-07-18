@@ -4,19 +4,18 @@ import { UserOutlined, CrownOutlined } from '@ant-design/icons'
 import { useAuth } from '../contexts/AuthContext'
 import { AUTH_TOKEN_KEY, USER_ACCOUNTS } from '../constants/users'
 import { getAuthToken } from '../utils/request'
+import { userAvatarAdmin, userAvatarDefault } from '../styles/ui'
 
 const UserSwitcher: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => {
   const { user, loading, switchToken } = useAuth()
   const currentToken = localStorage.getItem(AUTH_TOKEN_KEY) || getAuthToken()
   const isAdmin = user?.role === 'admin'
+  const avatarClass = isAdmin ? userAvatarAdmin : userAvatarDefault
 
   if (collapsed) {
     return (
       <div className="flex justify-center px-3 pb-3">
-        <div
-          className={`user-avatar ${isAdmin ? 'user-avatar--admin' : ''}`}
-          title={user?.username}
-        >
+        <div className={avatarClass} title={user?.username}>
           {isAdmin ? <CrownOutlined /> : <UserOutlined />}
         </div>
       </div>
@@ -34,7 +33,7 @@ const UserSwitcher: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => {
         </div>
       ) : (
         <div className="mb-2.5 flex items-center gap-2.5">
-          <div className={`user-avatar ${isAdmin ? 'user-avatar--admin' : ''}`}>
+          <div className={avatarClass}>
             {isAdmin ? <CrownOutlined /> : (user?.username?.[0] ?? <UserOutlined />)}
           </div>
           <div className="min-w-0 flex-1">

@@ -25,6 +25,13 @@ import {
 import { useQuestionFilter } from '../contexts/QuestionFilterContext'
 import { useAuth } from '../contexts/AuthContext'
 import { PublicWrongBank, UserPrivateWrong } from '../types'
+import {
+  pageContainer,
+  pageHeaderIcon,
+  pageSubtitle,
+  pageTitle,
+  questionListSurface,
+} from '../styles/ui'
 
 type TabKey = 'private' | 'public'
 
@@ -267,7 +274,7 @@ const WrongQuestionBank: React.FC = () => {
       </span>
     ),
     children: (
-      <div className="question-list-surface">
+      <div className={questionListSurface}>
         <Alert
           type="info"
           showIcon
@@ -325,7 +332,7 @@ const WrongQuestionBank: React.FC = () => {
       </span>
     ),
     children: (
-      <div className="question-list-surface">
+      <div className={questionListSurface}>
         {isAdmin ? (
           <Alert
             type="info"
@@ -383,15 +390,15 @@ const WrongQuestionBank: React.FC = () => {
   const tabItems = isAdmin ? [publicTab] : [privateTab, publicTab]
 
   return (
-    <div className="page-container">
+    <div className={pageContainer}>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-4">
-          <div className="page-header-icon">
+          <div className={pageHeaderIcon}>
             <DatabaseOutlined />
           </div>
           <div>
-            <h1 className="page-title">{isAdmin ? '公共错题库' : '错题库中心'}</h1>
-            <p className="page-subtitle">
+            <h1 className={pageTitle}>{isAdmin ? '公共错题库' : '错题库中心'}</h1>
+            <p className={pageSubtitle}>
               {isAdmin
                 ? '维护与整理全站共享的公共错题'
                 : '收录每一道错题，让复习有的放矢'}
