@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="card">
+    <view class="section-title">当前账号</view>
+    <view class="row">
+      <text class="tag {{isAdmin ? 'tag-orange' : ''}}">{{isAdmin ? '管理员' : '访客'}}</text>
+      <text>{{userLabel}}</text>
+    </view>
+    <picker mode="selector" range="{{accounts}}" range-key="label" value="{{accountIndex}}" bindchange="onAccountChange">
+      <view class="picker">切换账号：{{userLabel}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="card">
+    <view class="section-title">科目</view>
+    <picker mode="selector" range="{{subjects}}" range-key="name" value="{{subjectIndex}}" bindchange="onSubjectChange">
+      <view class="picker">
+        {{subjects[subjectIndex].icon || ''}} {{subjects[subjectIndex].name || '请选择科目'}} ▾
+      </view>
+    </picker>
+  </view>
+
+  <view class="card">
+    <view class="section-title">导航</view>
+    <button class="nav-btn" bindtap="goBank">错题库</button>
+    <button class="nav-btn" bindtap="goReview">错题复习</button>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <view class="section-title">题型筛选</view>
+      <button size="mini" class="btn-primary" bindtap="onAddType">新增题型</button>
+    </view>
+    <view class="muted tip">基础题型只读；自定义题型仅本人可见</view>
+    <view wx:if="{{typesLoading}}" class="muted">加载中…</view>
+    <block wx:else>
+      <view class="type-item {{selectedQuestionType === 0 ? 'active' : ''}}" bindtap="onSelectAllTypes">
+        <text>全部题型</text>
+        <text wx:if="{{selectedQuestionType === 0}}">✓</text>
+      </view>
+      <view
+        wx:for="{{questionTypes}}"
+        wx:key="id"
+        class="type-item {{selectedQuestionType === item.id ? 'active' : ''}}"
+      >
+        <view class="type-main" data-id="{{item.id}}" bindtap="onSelectType">
+          <view class="name-row">
+            <text>{{item.name}}</text>
+            <text wx:if="{{item.is_custom}}" class="tag tag-orange custom-tag">自定义</text>
+          </view>
+          <view class="right">
+            <text class="count">{{item.question_count || 0}}</text>
+            <text wx:if="{{selectedQuestionType === item.id}}">✓</text>
+          </view>
+        </view>
+        <view wx:if="{{item.is_custom}}" class="type-actions">
+          <button size="mini" class="btn-ghost" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onRenameType">重命名</button>
+          <button size="mini" class="btn-danger" data-id="{{item.id}}" catchtap="onDeleteType">删除</button>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

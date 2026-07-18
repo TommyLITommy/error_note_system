@@ -28,6 +28,32 @@ struct QuestionType: Codable, Identifiable {
     let sort_order: Int
     let created_at: String?
     let question_count: Int?
+    let user_id: Int?
+    let is_custom: Bool?
+
+    var isCustom: Bool { is_custom == true || user_id != nil }
+
+    init(
+        id: Int,
+        subject_id: Int,
+        name: String,
+        description: String?,
+        sort_order: Int,
+        created_at: String?,
+        question_count: Int?,
+        user_id: Int? = nil,
+        is_custom: Bool? = nil
+    ) {
+        self.id = id
+        self.subject_id = subject_id
+        self.name = name
+        self.description = description
+        self.sort_order = sort_order
+        self.created_at = created_at
+        self.question_count = question_count
+        self.user_id = user_id
+        self.is_custom = is_custom
+    }
 }
 
 /// 公共错题库条目
@@ -92,6 +118,17 @@ struct ExportPdfParams: Encodable {
 
 struct SubjectsData: Decodable { let subjects: [Subject] }
 struct QuestionTypesData: Decodable { let question_types: [QuestionType] }
+struct QuestionTypeData: Decodable { let question_type: QuestionType }
+
+struct QuestionTypeCreateBody: Encodable {
+    let name: String
+    let description: String?
+}
+
+struct QuestionTypeUpdateBody: Encodable {
+    let name: String?
+    let description: String?
+}
 struct PublicWrongListData: Decodable {
     let public_wrongs: [PublicWrongBank]
     let total: Int?

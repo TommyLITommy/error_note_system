@@ -1,0 +1,19 @@
+.page { padding-bottom: 48rpx; }
+.toolbar .title { flex: 1; font-size: 36rpx; font-weight: 700; }
+.tip, .hint { padding: 8rpx 24rpx; color: #8c8c8c; font-size: 24rpx; }
+.hint { background: #e6f4ff; color: #1677ff; margin: 8rpx 24rpx; border-radius: 8rpx; padding: 12rpx 16rpx; }
+.tabs { display: flex; margin: 12rpx 24rpx; background: #fff; border-radius: 12rpx; overflow: hidden; }
+.tab { flex: 1; text-align: center; padding: 18rpx; color: #666; }
+.tab.active { color: #1677ff; background: #e6f4ff; font-weight: 600; }
+.admin-tag { margin: 12rpx 24rpx; }
+.top-row { display: flex; align-items: center; gap: 16rpx; }
+.timer { flex: 1; color: #1677ff; font-family: monospace; font-size: 32rpx; }
+.section-title { margin-bottom: 12rpx; }
+.sub { margin: 16rpx 0 8rpx; font-size: 24rpx; color: #666; }
+.note { margin-top: 16rpx; padding: 12rpx; background: #fffbe6; border-radius: 8rpx; }
+.note-title { font-weight: 600; }
+.answer-on { background: #f6ffed; }
+.placeholder { min-height: 80rpx; padding-top: 24rpx; text-align: center; }
+.nav-row { display: flex; justify-content: space-between; padding: 24rpx; gap: 24rpx; }
+.nav-row button { flex: 1; }
+progress { margin: 0 24rpx 8rpx; width: auto; display: block; }

@@ -88,6 +88,47 @@ final class AppViewModel: ObservableObject {
         typesLoading = false
     }
 
+    func createQuestionType(name: String, description: String? = nil) {
+        guard let sid = selectedSubject else { return }
+        Task {
+            do {
+                let qt = try await repo.createQuestionType(subjectId: sid, name: name, description: description)
+                toastMessage = "题型已创建"
+                await loadQuestionTypes(subjectId: sid)
+                selectedQuestionType = qt.id
+            } catch {
+                toastMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func renameQuestionType(typeId: Int, name: String) {
+        guard let sid = selectedSubject else { return }
+        Task {
+            do {
+                try await repo.updateQuestionType(typeId: typeId, subjectId: sid, name: name)
+                toastMessage = "题型已更新"
+                await loadQuestionTypes(subjectId: sid)
+            } catch {
+                toastMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func deleteQuestionType(typeId: Int) {
+        guard let sid = selectedSubject else { return }
+        Task {
+            do {
+                try await repo.deleteQuestionType(typeId: typeId, subjectId: sid)
+                toastMessage = "题型已删除"
+                if selectedQuestionType == typeId { selectedQuestionType = 0 }
+                await loadQuestionTypes(subjectId: sid)
+            } catch {
+                toastMessage = error.localizedDescription
+            }
+        }
+    }
+
     func refreshTypeCounts() {
         typeCountVersion += 1
         if let sid = selectedSubject {

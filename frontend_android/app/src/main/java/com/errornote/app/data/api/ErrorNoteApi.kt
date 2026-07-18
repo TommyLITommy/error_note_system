@@ -21,6 +21,21 @@ interface ErrorNoteApi {
     @GET("questions/subjects/{subjectId}/types")
     suspend fun getSubjectQuestionTypes(@Path("subjectId") subjectId: Int): ApiResponse<QuestionTypesData>
 
+    @POST("questions/subjects/{subjectId}/types")
+    suspend fun createQuestionType(
+        @Path("subjectId") subjectId: Int,
+        @Body body: QuestionTypeCreateBody
+    ): ApiResponse<QuestionTypeData>
+
+    @PUT("questions/question-types/{typeId}")
+    suspend fun updateQuestionType(
+        @Path("typeId") typeId: Int,
+        @Body body: QuestionTypeUpdateBody
+    ): ApiResponse<QuestionTypeData>
+
+    @DELETE("questions/question-types/{typeId}")
+    suspend fun deleteQuestionType(@Path("typeId") typeId: Int): ApiResponse<Any?>
+
     @GET("questions/question-types/{typeId}/count")
     suspend fun getQuestionTypeCount(@Path("typeId") typeId: Int): ApiResponse<Map<String, Int>>
 

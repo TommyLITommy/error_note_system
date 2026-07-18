@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
         PublicWrongEntity::class,
         PrivateWrongEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class ErrorNoteDatabase : RoomDatabase() {
@@ -34,6 +34,7 @@ abstract class ErrorNoteDatabase : RoomDatabase() {
                     ErrorNoteDatabase::class.java,
                     "error_note.db"
                 )
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also {
                         instance = it

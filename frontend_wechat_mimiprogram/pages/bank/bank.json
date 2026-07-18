@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "错题库",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "wrong-card": "/components/wrong-card/wrong-card"
+  }
+}

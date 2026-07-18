@@ -1,0 +1,59 @@
+<view class="page">
+  <view class="toolbar">
+    <view class="title">{{isAdmin ? '公共错题库' : '错题库中心'}}</view>
+    <button size="mini" class="btn-ghost" bindtap="goFilter">筛选</button>
+    <button size="mini" class="btn-ghost" bindtap="goReview">复习</button>
+    <button size="mini" class="btn-ghost" bindtap="goExport">导出</button>
+    <button wx:if="{{!isAdmin}}" size="mini" class="btn-primary" bindtap="goAdd">添加</button>
+  </view>
+
+  <view class="hint muted">{{filterText}}</view>
+
+  <view wx:if="{{!isAdmin}}" class="tabs">
+    <view
+      class="tab {{activeTab === 'private' ? 'active' : ''}}"
+      data-tab="private"
+      bindtap="onTabChange"
+    >我的私有 ({{privateTabCount}})</view>
+    <view
+      class="tab {{activeTab === 'public' ? 'active' : ''}}"
+      data-tab="public"
+      bindtap="onTabChange"
+    >全局公共 ({{publicTabCount}})</view>
+  </view>
+
+  <view class="alert">
+    <text wx:if="{{isAdmin}}">管理员仅管理公共错题库</text>
+    <text wx:elif="{{activeTab === 'private'}}">私有错题库为个人资产，可贡献到公共库</text>
+    <text wx:else>访客无法删除公共错题；可使用「划归」加入个人库</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">加载中…</view>
+
+  <block wx:elif="{{list.length === 0}}">
+    <view class="empty">{{activeTab === 'private' && !isAdmin ? '暂无个人错题' : '暂无公共错题'}}</view>
+  </block>
+
+  <block wx:else>
+    <wrong-card
+      wx:for="{{list}}"
+      wx:key="id"
+      item="{{item}}"
+      displayIndex="{{(currentPage - 1) * 10 + index + 1}}"
+      isPrivate="{{!isAdmin && activeTab === 'private'}}"
+      showDelete="{{isAdmin || (!isAdmin && activeTab === 'private' && item.user_id === userId)}}"
+      showContribute="{{!isAdmin && activeTab === 'private'}}"
+      showCollect="{{!isAdmin && activeTab === 'public'}}"
+      bind:detail="onDetail"
+      bind:contribute="onContribute"
+      bind:collect="onCollect"
+      bind:delete="onDelete"
+    />
+
+    <view class="pager">
+      <button size="mini" disabled="{{currentPage <= 1}}" bindtap="onPrev">上一页</button>
+      <text class="muted">第 {{currentPage}} 页 / 共 {{totalCount}} 条</text>
+      <button size="mini" disabled="{{currentPage * 10 >= totalCount}}" bindtap="onNext">下一页</button>
+    </view>
+  </block>
+</view>

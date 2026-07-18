@@ -140,6 +140,46 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun createQuestionType(name: String, description: String? = null) {
+        val subjectId = _selectedSubject.value ?: return
+        viewModelScope.launch {
+            repo.createQuestionType(subjectId, name, description)
+                .onSuccess { qt ->
+                    showToast("题型已创建")
+                    loadQuestionTypes(subjectId)
+                    _selectedQuestionType.value = qt.id
+                }
+                .onFailure { showToast(it.message ?: "创建失败") }
+        }
+    }
+
+    fun renameQuestionType(typeId: Int, name: String) {
+        val subjectId = _selectedSubject.value ?: return
+        viewModelScope.launch {
+            repo.updateQuestionType(typeId, subjectId, name)
+                .onSuccess {
+                    showToast("题型已更新")
+                    loadQuestionTypes(subjectId)
+                }
+                .onFailure { showToast(it.message ?: "更新失败") }
+        }
+    }
+
+    fun deleteQuestionType(typeId: Int) {
+        val subjectId = _selectedSubject.value ?: return
+        viewModelScope.launch {
+            repo.deleteQuestionType(typeId, subjectId)
+                .onSuccess {
+                    showToast("题型已删除")
+                    if (_selectedQuestionType.value == typeId) {
+                        _selectedQuestionType.value = 0
+                    }
+                    loadQuestionTypes(subjectId)
+                }
+                .onFailure { showToast(it.message ?: "删除失败") }
+        }
+    }
+
     /** 数据变更后刷新侧栏题型计数 */
     fun refreshTypeCounts() {
         _typeCountVersion.update { it + 1 }

@@ -27,8 +27,12 @@ data class QuestionType(
     val description: String?,
     val sort_order: Int,
     val created_at: String?,
-    val question_count: Int? = null
-)
+    val question_count: Int? = null,
+    val user_id: Int? = null,
+    val is_custom: Boolean? = null,
+) {
+    val isCustom: Boolean get() = is_custom == true || user_id != null
+}
 
 /** 公共错题库条目 */
 data class PublicWrongBank(
@@ -114,6 +118,18 @@ data class BatchAddPrivateWrongBody(
     val difficulty: Int,
     val items: List<BatchQuestionDraft>
 )
+
+data class QuestionTypeCreateBody(
+    val name: String,
+    val description: String? = null
+)
+
+data class QuestionTypeUpdateBody(
+    val name: String? = null,
+    val description: String? = null
+)
+
+data class QuestionTypeData(val question_type: QuestionType)
 
 // ---------- 响应 data 字段内部结构 ----------
 

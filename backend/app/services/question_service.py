@@ -8,6 +8,7 @@ from app.schemas import (
     PublicWrongBankDetail, UserPrivateWrongDetail,
     ContributeToPublicRequest, CollectToPrivateRequest, AddWrongQuestionRequest,
     BatchAddWrongQuestionRequest,
+    QuestionTypeCreateBody, QuestionTypeUpdateBody,
 )
 
 
@@ -23,14 +24,157 @@ class QuestionService:
         return result.scalars().all()
 
     @staticmethod
-    async def get_subject_question_types(db: AsyncSession, subject_id: int) -> List[QuestionType]:
-        """获取科目下的所有题型"""
+    async def get_subject_question_types(
+        db: AsyncSession,
+        subject_id: int,
+        user_id: Optional[int] = None,
+    ) -> List[QuestionType]:
+        """获取科目下可见题型：基础题型（user_id 空）+ 当前用户自定义题型"""
+        from sqlalchemy import or_
+
+        visibility = QuestionType.user_id.is_(None)
+        if user_id is not None:
+            visibility = or_(QuestionType.user_id.is_(None), QuestionType.user_id == user_id)
+
         result = await db.execute(
             select(QuestionType)
-            .where(QuestionType.subject_id == subject_id)
-            .order_by(QuestionType.sort_order)
+            .where(QuestionType.subject_id == subject_id, visibility)
+            .order_by(QuestionType.sort_order, QuestionType.id)
         )
         return result.scalars().all()
+
+    @staticmethod
+    async def get_question_type_by_id(db: AsyncSession, type_id: int) -> Optional[QuestionType]:
+        result = await db.execute(select(QuestionType).where(QuestionType.id == type_id))
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def ensure_usable_question_type(
+        db: AsyncSession,
+        *,
+        subject_id: int,
+        question_type_id: int,
+        user_id: int,
+    ) -> None:
+        """校验题型存在、属于科目，且为系统题型或本人自定义；失败抛 ValueError"""
+        qt = await QuestionService.get_question_type_by_id(db, question_type_id)
+        if not qt:
+            raise ValueError("题型不存在")
+        if qt.subject_id != subject_id:
+            raise ValueError("题型与科目不匹配")
+        if qt.user_id is not None and qt.user_id != user_id:
+            raise ValueError("无权使用该题型")
+
+    @staticmethod
+    async def create_question_type(
+        db: AsyncSession,
+        user_id: int,
+        subject_id: int,
+        body: QuestionTypeCreateBody,
+    ) -> QuestionType:
+        subject = (
+            await db.execute(select(Subject).where(Subject.id == subject_id))
+        ).scalar_one_or_none()
+        if not subject:
+            raise ValueError("科目不存在")
+
+        name = body.name.strip()
+        if not name:
+            raise ValueError("题型名称不能为空")
+
+        dup = await db.execute(
+            select(QuestionType).where(
+                QuestionType.subject_id == subject_id,
+                QuestionType.user_id == user_id,
+                QuestionType.name == name,
+            )
+        )
+        if dup.scalar_one_or_none():
+            raise ValueError("同名自定义题型已存在")
+
+        max_order = (
+            await db.execute(
+                select(func.max(QuestionType.sort_order)).where(
+                    QuestionType.subject_id == subject_id
+                )
+            )
+        ).scalar()
+        sort_order = (max_order or 0) + 1
+
+        qt = QuestionType(
+            subject_id=subject_id,
+            user_id=user_id,
+            name=name,
+            description=(body.description.strip() if body.description else None) or None,
+            sort_order=sort_order,
+        )
+        db.add(qt)
+        await db.commit()
+        await db.refresh(qt)
+        return qt
+
+    @staticmethod
+    async def update_question_type(
+        db: AsyncSession,
+        user_id: int,
+        type_id: int,
+        body: QuestionTypeUpdateBody,
+    ) -> QuestionType:
+        qt = await QuestionService.get_question_type_by_id(db, type_id)
+        if not qt:
+            raise ValueError("题型不存在")
+        if qt.user_id is None:
+            raise ValueError("基础题型不可修改")
+        if qt.user_id != user_id:
+            raise ValueError("无权修改该题型")
+
+        if body.name is not None:
+            name = body.name.strip()
+            if not name:
+                raise ValueError("题型名称不能为空")
+            dup = await db.execute(
+                select(QuestionType).where(
+                    QuestionType.subject_id == qt.subject_id,
+                    QuestionType.user_id == user_id,
+                    QuestionType.name == name,
+                    QuestionType.id != type_id,
+                )
+            )
+            if dup.scalar_one_or_none():
+                raise ValueError("同名自定义题型已存在")
+            qt.name = name
+
+        if body.description is not None:
+            qt.description = body.description.strip() or None
+
+        await db.commit()
+        await db.refresh(qt)
+        return qt
+
+    @staticmethod
+    async def delete_question_type(
+        db: AsyncSession,
+        user_id: int,
+        type_id: int,
+    ) -> None:
+        qt = await QuestionService.get_question_type_by_id(db, type_id)
+        if not qt:
+            raise ValueError("题型不存在")
+        if qt.user_id is None:
+            raise ValueError("基础题型不可删除")
+        if qt.user_id != user_id:
+            raise ValueError("无权删除该题型")
+
+        used = (
+            await db.execute(
+                select(func.count(Question.id)).where(Question.question_type_id == type_id)
+            )
+        ).scalar() or 0
+        if used > 0:
+            raise ValueError(f"该题型下仍有 {used} 道题目，请先处理相关错题后再删除")
+
+        await db.delete(qt)
+        await db.commit()
 
     @staticmethod
     async def get_question_type_count(db: AsyncSession, question_type_id: int) -> int:
@@ -330,6 +474,13 @@ class QuestionService:
         request: AddWrongQuestionRequest
     ) -> Optional[UserPrivateWrong]:
         """手动添加个人错题"""
+        await QuestionService.ensure_usable_question_type(
+            db,
+            subject_id=request.subject_id,
+            question_type_id=request.question_type_id,
+            user_id=user_id,
+        )
+
         # 先创建题目
         db_question = Question(
             subject_id=request.subject_id,

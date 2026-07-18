@@ -36,7 +36,8 @@ final class LocalDatabase {
         );
         CREATE TABLE IF NOT EXISTS question_types (
             id INTEGER PRIMARY KEY, subject_id INTEGER NOT NULL, name TEXT NOT NULL,
-            description TEXT, sort_order INTEGER NOT NULL, created_at TEXT, question_count INTEGER DEFAULT 0
+            description TEXT, sort_order INTEGER NOT NULL, created_at TEXT, question_count INTEGER DEFAULT 0,
+            user_id INTEGER
         );
         CREATE TABLE IF NOT EXISTS public_wrongs (
             id INTEGER PRIMARY KEY, question_id INTEGER NOT NULL,
@@ -54,6 +55,24 @@ final class LocalDatabase {
         );
         """
         _ = exec(sql)
+        ensureQuestionTypesUserIdColumn()
+    }
+
+    /// 已有库补列 user_id
+    private func ensureQuestionTypesUserIdColumn() {
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, "PRAGMA table_info(question_types)", -1, &stmt, nil) == SQLITE_OK {
+            var hasUserId = false
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let name = sqlite3_column_text(stmt, 1) {
+                    if String(cString: name) == "user_id" { hasUserId = true }
+                }
+            }
+            sqlite3_finalize(stmt)
+            if !hasUserId {
+                _ = exec("ALTER TABLE question_types ADD COLUMN user_id INTEGER")
+            }
+        }
     }
 
     func subjectCount() throws -> Int { try scalarInt("SELECT COUNT(*) FROM subjects") ?? 0 }
@@ -76,23 +95,26 @@ final class LocalDatabase {
 
     func getQuestionTypes(subjectId: Int) throws -> [QuestionType] {
         try queryTypes(
-            "SELECT id, subject_id, name, description, sort_order, created_at, question_count FROM question_types WHERE subject_id = ? ORDER BY sort_order",
+            "SELECT id, subject_id, name, description, sort_order, created_at, question_count, user_id FROM question_types WHERE subject_id = ? ORDER BY sort_order, id",
             [subjectId])
     }
 
     func replaceQuestionTypes(subjectId: Int, types: [QuestionType]) throws {
         try run("DELETE FROM question_types WHERE subject_id = ?", [subjectId])
         for t in types {
-            try insertQuestionType(id: t.id, subjectId: t.subject_id, name: t.name, description: t.description,
-                                   sortOrder: t.sort_order, questionCount: t.question_count ?? 0, createdAt: t.created_at)
+            try insertQuestionType(
+                id: t.id, subjectId: t.subject_id, name: t.name, description: t.description,
+                sortOrder: t.sort_order, questionCount: t.question_count ?? 0, createdAt: t.created_at,
+                userId: t.user_id
+            )
         }
     }
 
     func insertQuestionType(id: Int, subjectId: Int, name: String, description: String?, sortOrder: Int,
-                            questionCount: Int = 0, createdAt: String? = nil) throws {
+                            questionCount: Int = 0, createdAt: String? = nil, userId: Int? = nil) throws {
         try run(
-            "INSERT OR REPLACE INTO question_types (id, subject_id, name, description, sort_order, created_at, question_count) VALUES (?,?,?,?,?,?,?)",
-            [id, subjectId, name, description, sortOrder, createdAt, questionCount])
+            "INSERT OR REPLACE INTO question_types (id, subject_id, name, description, sort_order, created_at, question_count, user_id) VALUES (?,?,?,?,?,?,?,?)",
+            [id, subjectId, name, description, sortOrder, createdAt, questionCount, userId])
     }
 
     func countPublicWrongs(subjectId: Int?, typeId: Int?) throws -> Int {
@@ -272,10 +294,18 @@ final class LocalDatabase {
         defer { sqlite3_finalize(stmt) }
         try bind(args, to: stmt)
         while sqlite3_step(stmt) == SQLITE_ROW {
-            result.append(QuestionType(id: Int(sqlite3_column_int(stmt, 0)), subject_id: Int(sqlite3_column_int(stmt, 1)),
-                           name: colString(stmt, 2) ?? "", description: colString(stmt, 3),
-                           sort_order: Int(sqlite3_column_int(stmt, 4)), created_at: colString(stmt, 5),
-                           question_count: Int(sqlite3_column_int(stmt, 6))))
+            let userId: Int? = sqlite3_column_type(stmt, 7) == SQLITE_NULL ? nil : Int(sqlite3_column_int(stmt, 7))
+            result.append(QuestionType(
+                id: Int(sqlite3_column_int(stmt, 0)),
+                subject_id: Int(sqlite3_column_int(stmt, 1)),
+                name: colString(stmt, 2) ?? "",
+                description: colString(stmt, 3),
+                sort_order: Int(sqlite3_column_int(stmt, 4)),
+                created_at: colString(stmt, 5),
+                question_count: Int(sqlite3_column_int(stmt, 6)),
+                user_id: userId,
+                is_custom: userId != nil
+            ))
         }
         return result
     }

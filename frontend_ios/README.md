@@ -1,23 +1,11 @@
 # 错题管理系统 - iOS 客户端
 
-**Swift + SwiftUI** 原生实现（不是 UIKit 工程）。界面用 SwiftUI；题目 HTML 渲染通过 `WKWebView` 包在 `UIViewRepresentable` 里。
-
-## 为什么之前打不开？
-
-仓库里原先**只有源代码**（`ErrorNote/*.swift`），**没有** `.xcodeproj`，所以不能像普通 iOS 项目那样双击即用。
-
-现已补充 **`ErrorNote.xcodeproj`**，在 Mac 上可直接打开。
-
-## 环境要求
-
-- macOS + **Xcode 15+**
-- **iOS 16.0+** 模拟器或真机
-- 后端 API（**可选**；离线时使用本地 SQLite）
+**Swift + UIKit** 原生实现。使用 `AppDelegate` / `SceneDelegate` 启动，界面为 `UIViewController`；题目 HTML 通过 `WKWebView` 渲染。
 
 ## 在 Mac 上打开并运行
 
 1. 将整个仓库拷到 Mac（或 git clone）
-2. 用 Finder 打开：
+2. 用 Finder / Xcode 打开：
    ```
    frontend_ios/ErrorNote.xcodeproj
    ```
@@ -26,6 +14,12 @@
    - **Team** 选你的 Apple ID（Personal Team 即可）
 4. 顶部设备选 **iPhone 模拟器**（如 iPhone 15）
 5. **Cmd + R** 运行（离线测试可不启动后端）
+
+## 环境要求
+
+- macOS + **Xcode 15+**
+- **iOS 16.0+** 模拟器或真机
+- 后端 API（**可选**；离线时使用本地 SQLite）
 
 ### 启动后端
 
@@ -70,34 +64,31 @@ iOS 现已支持 **离线优先**：
 2. 侧栏切换为 **访客 guest1**
 3. 应能看到内置错题；可添加、复习、导出 PDF
 
-### 仍依赖网络时
-
-- 联网同步后台最新数据
-- 服务器端 PDF（优先于本地导出）
-
 ## 项目结构
 
 ```
 frontend_ios/
 ├── ErrorNote.xcodeproj/
 └── ErrorNote/
-    ├── ErrorNoteApp.swift
+    ├── AppDelegate.swift
+    ├── SceneDelegate.swift
     ├── Local/              ← SQLite + 种子 + 离线 PDF
     ├── Models/
     ├── Services/
     ├── ViewModels/
-    ├── Views/
+    ├── Views/              ← UIKit ViewControllers
     └── Utils/
 ```
 
 ## 功能对照（Web）
 
-| Web | iOS |
-|-----|-----|
+| Web | iOS (UIKit) |
+|-----|-------------|
 | AuthContext | `AppViewModel` |
-| WrongQuestionBank | `WrongQuestionBankView` |
-| ReviewSession | `ReviewSessionView` |
-| HtmlContent | `HtmlContentView` (WKWebView) |
+| WrongQuestionBank | `WrongQuestionBankViewController` |
+| ReviewSession | `ReviewSessionViewController` |
+| HtmlContent | `HtmlContentWebView` (WKWebView) |
+| AppLayout / Sidebar | `MainSplitViewController` + `SidebarViewController` |
 
 ## 常见问题
 
@@ -112,7 +103,3 @@ frontend_ios/
 
 **Q: 和 Android 功能一样吗？**  
 核心离线能力已对齐（本地库、添加、复习、PDF）。iOS 暂未实现相册裁剪导入图片。
-
-## 手动创建工程（旧方式，一般不需要）
-
-若 `.xcodeproj` 损坏，可按旧步骤：Xcode → New Project → App → SwiftUI，再把 `ErrorNote/` 源码拖入。详见 git 历史中的 README。

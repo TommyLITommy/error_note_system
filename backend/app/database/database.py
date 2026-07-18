@@ -32,7 +32,22 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
+def _ensure_question_types_user_id(sync_conn):
+    """已有库补列：question_types.user_id（create_all 不会 ALTER）"""
+    from sqlalchemy import text, inspect
+
+    insp = inspect(sync_conn)
+    if "question_types" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("question_types")}
+    if "user_id" in cols:
+        return
+    # SQLite / MySQL 均可接受的可空整型列
+    sync_conn.execute(text("ALTER TABLE question_types ADD COLUMN user_id INTEGER"))
+
+
 async def init_db():
-    """初始化数据库：创建所有表"""
+    """初始化数据库：创建所有表，并补齐增量列"""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_ensure_question_types_user_id)

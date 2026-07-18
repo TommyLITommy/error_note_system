@@ -32,7 +32,8 @@ final class LocalDataSource {
                 return QuestionType(
                     id: type.id, subject_id: type.subject_id, name: type.name,
                     description: type.description, sort_order: type.sort_order,
-                    created_at: type.created_at, question_count: pub + priv
+                    created_at: type.created_at, question_count: pub + priv,
+                    user_id: type.user_id, is_custom: type.isCustom
                 )
             }
         }) ?? []

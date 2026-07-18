@@ -10,6 +10,24 @@ export const getSubjectQuestionTypes = (subjectId: number): Promise<ApiResponse<
   return request.get(`/questions/subjects/${subjectId}/types`)
 }
 
+export const createQuestionType = (
+  subjectId: number,
+  data: { name: string; description?: string }
+): Promise<ApiResponse<{ question_type: QuestionType }>> => {
+  return request.post(`/questions/subjects/${subjectId}/types`, data)
+}
+
+export const updateQuestionType = (
+  typeId: number,
+  data: { name?: string; description?: string }
+): Promise<ApiResponse<{ question_type: QuestionType }>> => {
+  return request.put(`/questions/question-types/${typeId}`, data)
+}
+
+export const deleteQuestionType = (typeId: number): Promise<ApiResponse> => {
+  return request.delete(`/questions/question-types/${typeId}`)
+}
+
 export const getQuestionTypeCount = (questionTypeId: number): Promise<ApiResponse<{ count: number }>> => {
   return request.get(`/questions/question-types/${questionTypeId}/count`)
 }

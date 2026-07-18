@@ -42,6 +42,40 @@ final class ErrorNoteRepository {
         return local.getQuestionTypesWithLocalCounts(subjectId: subjectId, userId: currentUserId())
     }
 
+    func createQuestionType(subjectId: Int, name: String, description: String? = nil) async throws -> QuestionType {
+        guard await NetworkHelper.isBackendAvailable() else {
+            throw ApiError(message: "管理题型需要联网")
+        }
+        let res: ApiResponse<QuestionTypeData> = try await client.post(
+            "questions/subjects/\(subjectId)/types",
+            body: QuestionTypeCreateBody(name: name, description: description)
+        )
+        let qt = try res.unwrap().question_type
+        await syncQuestionTypesFromRemoteIfAvailable(subjectId: subjectId)
+        return qt
+    }
+
+    func updateQuestionType(typeId: Int, subjectId: Int, name: String) async throws {
+        guard await NetworkHelper.isBackendAvailable() else {
+            throw ApiError(message: "管理题型需要联网")
+        }
+        let res: ApiResponse<QuestionTypeData> = try await client.put(
+            "questions/question-types/\(typeId)",
+            body: QuestionTypeUpdateBody(name: name, description: nil)
+        )
+        _ = try res.unwrap()
+        await syncQuestionTypesFromRemoteIfAvailable(subjectId: subjectId)
+    }
+
+    func deleteQuestionType(typeId: Int, subjectId: Int) async throws {
+        guard await NetworkHelper.isBackendAvailable() else {
+            throw ApiError(message: "管理题型需要联网")
+        }
+        let res: ApiResponse<EmptyData> = try await client.delete("questions/question-types/\(typeId)")
+        if res.code != 200 { throw ApiError(message: res.message) }
+        await syncQuestionTypesFromRemoteIfAvailable(subjectId: subjectId)
+    }
+
     // MARK: - 公共错题
 
     func getPublicWrongList(subjectId: Int?, questionTypeId: Int?, skip: Int, limit: Int) async throws -> (list: [PublicWrongBank], total: Int) {

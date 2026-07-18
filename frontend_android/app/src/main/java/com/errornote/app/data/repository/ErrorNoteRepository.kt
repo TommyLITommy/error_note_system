@@ -71,6 +71,58 @@ class ErrorNoteRepository private constructor(context: Context) {
         Result.success(local.getQuestionTypesWithLocalCounts(subjectId, currentUserId()))
     }
 
+    suspend fun createQuestionType(subjectId: Int, name: String, description: String? = null): Result<QuestionType> =
+        withContext(Dispatchers.IO) {
+            try {
+                if (!NetworkHelper.isBackendAvailable()) {
+                    return@withContext Result.failure(Exception("管理题型需要联网"))
+                }
+                val res = api.createQuestionType(subjectId, QuestionTypeCreateBody(name, description))
+                ensureSuccess(res)
+                syncQuestionTypesFromRemoteIfAvailable(subjectId)
+                val qt = res.data!!.question_type
+                Result.success(qt)
+            } catch (e: ApiException) {
+                Result.failure(e)
+            } catch (e: Exception) {
+                Result.failure(Exception(e.message ?: "创建题型失败"))
+            }
+        }
+
+    suspend fun updateQuestionType(typeId: Int, subjectId: Int, name: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            try {
+                if (!NetworkHelper.isBackendAvailable()) {
+                    return@withContext Result.failure(Exception("管理题型需要联网"))
+                }
+                val res = api.updateQuestionType(typeId, QuestionTypeUpdateBody(name = name))
+                ensureSuccess(res)
+                syncQuestionTypesFromRemoteIfAvailable(subjectId)
+                Result.success(Unit)
+            } catch (e: ApiException) {
+                Result.failure(e)
+            } catch (e: Exception) {
+                Result.failure(Exception(e.message ?: "更新题型失败"))
+            }
+        }
+
+    suspend fun deleteQuestionType(typeId: Int, subjectId: Int): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            try {
+                if (!NetworkHelper.isBackendAvailable()) {
+                    return@withContext Result.failure(Exception("管理题型需要联网"))
+                }
+                val res = api.deleteQuestionType(typeId)
+                ensureSuccess(res)
+                syncQuestionTypesFromRemoteIfAvailable(subjectId)
+                Result.success(Unit)
+            } catch (e: ApiException) {
+                Result.failure(e)
+            } catch (e: Exception) {
+                Result.failure(Exception(e.message ?: "删除题型失败"))
+            }
+        }
+
     suspend fun getPublicWrongList(
         subjectId: Int? = null,
         questionTypeId: Int? = null,

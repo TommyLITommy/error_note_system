@@ -52,15 +52,43 @@ class QuestionTypeBase(BaseModel):
 
 
 class QuestionTypeCreate(QuestionTypeBase):
+    """兼容旧结构；新接口请用 QuestionTypeCreateBody"""
     pass
+
+
+class QuestionTypeCreateBody(BaseModel):
+    """新增自定义题型（subject_id 取自路径）"""
+    name: str = Field(..., min_length=1, max_length=50)
+    description: Optional[str] = None
+
+
+class QuestionTypeUpdateBody(BaseModel):
+    """重命名/改描述自定义题型"""
+    name: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    description: Optional[str] = None
 
 
 class QuestionTypeOut(QuestionTypeBase):
     id: int
+    user_id: Optional[int] = None
     created_at: Optional[datetime] = None
+    is_custom: bool = False
 
     class Config:
         from_attributes = True
+
+    @classmethod
+    def from_orm_type(cls, qt) -> "QuestionTypeOut":
+        return cls(
+            id=qt.id,
+            subject_id=qt.subject_id,
+            name=qt.name,
+            description=qt.description,
+            sort_order=qt.sort_order or 0,
+            user_id=getattr(qt, "user_id", None),
+            created_at=qt.created_at,
+            is_custom=getattr(qt, "user_id", None) is not None,
+        )
 
 
 class QuestionTypeWithCount(QuestionTypeOut):

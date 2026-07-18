@@ -29,13 +29,17 @@ data class QuestionTypeEntity(
     val description: String?,
     val sort_order: Int,
     val created_at: String?,
-    val question_count: Int = 0
+    val question_count: Int = 0,
+    val user_id: Int? = null,
 ) {
-    fun toModel() = QuestionType(id, subject_id, name, description, sort_order, created_at, question_count)
+    fun toModel() = QuestionType(
+        id, subject_id, name, description, sort_order, created_at, question_count,
+        user_id, is_custom = user_id != null
+    )
 }
 
 fun QuestionType.toEntity() = QuestionTypeEntity(
-    id, subject_id, name, description, sort_order, created_at, question_count ?: 0
+    id, subject_id, name, description, sort_order, created_at, question_count ?: 0, user_id
 )
 
 @Entity(

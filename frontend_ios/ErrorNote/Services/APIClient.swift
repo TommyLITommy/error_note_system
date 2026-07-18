@@ -65,6 +65,15 @@ final class APIClient {
         return try await perform(request)
     }
 
+    /// PUT JSON 请求
+    func put<T: Decodable, B: Encodable>(_ path: String, body: B) async throws -> T {
+        var request = URLRequest(url: URL(string: AppConstants.apiBaseURL + path)!)
+        request.httpMethod = "PUT"
+        request.httpBody = try encoder.encode(body)
+        addHeaders(&request)
+        return try await perform(request)
+    }
+
     /// POST 无 body
     func postEmpty(_ path: String) async throws -> ApiResponse<EmptyData> {
         var request = URLRequest(url: URL(string: AppConstants.apiBaseURL + path)!)

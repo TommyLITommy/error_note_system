@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="toolbar">
+    <view class="title">错题复习</view>
+    <button size="mini" class="btn-ghost" bindtap="goFilter">筛选</button>
+    <button size="mini" class="btn-ghost" bindtap="onRefresh">刷新</button>
+    <button size="mini" class="btn-ghost" bindtap="goExport">导出</button>
+  </view>
+
+  <view class="muted tip">换题后计时自动归零</view>
+  <view class="hint">{{filterHint}}</view>
+
+  <view wx:if="{{!isAdmin}}" class="tabs">
+    <view class="tab {{source === 'private' ? 'active' : ''}}" data-source="private" bindtap="onSourceChange">个人错题</view>
+    <view class="tab {{source === 'public' ? 'active' : ''}}" data-source="public" bindtap="onSourceChange">公共错题</view>
+  </view>
+  <view wx:else class="tag tag-purple admin-tag">公共错题复习</view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">加载中…</view>
+  <view wx:elif="{{!current}}" class="empty">暂无错题，请先选择科目或添加错题</view>
+
+  <block wx:else>
+    <view class="card top-row">
+      <text class="tag">{{currentIndex + 1}} / {{questions.length}}</text>
+      <text class="timer">⏱ {{elapsed}}</text>
+      <button size="mini" class="btn-primary" bindtap="toggleAnswer">{{showAnswer ? '隐藏答案' : '显示答案'}}</button>
+    </view>
+
+    <progress percent="{{progress}}" stroke-width="4" activeColor="#1677ff" />
+
+    <view class="card section">
+      <view class="section-title muted">题目</view>
+      <rich-text nodes="{{titleHtml}}"></rich-text>
+      <view wx:if="{{personalNote}}" class="note">
+        <text class="note-title">笔记：</text>{{personalNote}}
+      </view>
+    </view>
+
+    <view class="card section {{showAnswer ? 'answer-on' : ''}}">
+      <view class="section-title muted">答案与解析</view>
+      <block wx:if="{{showAnswer}}">
+        <view class="sub">答案</view>
+        <rich-text nodes="{{answerHtml}}"></rich-text>
+        <block wx:if="{{analysisHtml}}">
+          <view class="sub">解析</view>
+          <rich-text nodes="{{analysisHtml}}"></rich-text>
+        </block>
+      </block>
+      <view wx:else class="muted placeholder">点击「显示答案」查看</view>
+    </view>
+
+    <view class="nav-row">
+      <button disabled="{{currentIndex <= 0}}" bindtap="goPrev">上一题</button>
+      <button disabled="{{currentIndex >= questions.length - 1}}" bindtap="goNext">下一题</button>
+    </view>
+  </block>
+</view>

@@ -10,6 +10,7 @@ from app.models import User, Subject, QuestionType
 from app.schemas import (
     ResponseModel,
     SubjectOut, QuestionTypeOut, QuestionTypeWithCount,
+    QuestionTypeCreateBody, QuestionTypeUpdateBody,
     QuestionCreate, QuestionOut, QuestionDetail,
     PublicWrongBankDetail, UserPrivateWrongDetail,
     ContributeToPublicRequest, CollectToPrivateRequest, AddWrongQuestionRequest,
@@ -46,21 +47,85 @@ async def get_subject_question_types(
     user: User = Depends(get_current_user),
     _rate_limit: None = Depends(check_rate_limit_40),
 ):
-    """获取科目下的所有题型"""
-    types = await question_service.get_subject_question_types(db, subject_id)
+    """获取科目下可见题型（基础 + 本人自定义）"""
+    types = await question_service.get_subject_question_types(db, subject_id, user.id)
 
     type_details = []
     for qt in types:
         count = await question_service.get_question_type_wrong_count(
             db, user.id, qt.id, user_role=user.role
         )
-        qt_data = QuestionTypeOut.model_validate(qt)
+        qt_data = QuestionTypeOut.from_orm_type(qt)
         type_details.append({
             **qt_data.model_dump(),
             "question_count": count
         })
 
     return ResponseModel(data={"question_types": type_details})
+
+
+@router.post("/subjects/{subject_id}/types", response_model=ResponseModel)
+async def create_subject_question_type(
+    request: Request,
+    subject_id: int,
+    body: QuestionTypeCreateBody,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_rate_limit_15),
+):
+    """新增当前用户的自定义题型"""
+    try:
+        qt = await question_service.create_question_type(db, user.id, subject_id, body)
+    except ValueError as e:
+        return ResponseModel(code=400, message=str(e))
+    return ResponseModel(
+        message="题型创建成功",
+        data={"question_type": QuestionTypeOut.from_orm_type(qt).model_dump()},
+    )
+
+
+@router.put("/question-types/{type_id}", response_model=ResponseModel)
+async def update_question_type(
+    request: Request,
+    type_id: int,
+    body: QuestionTypeUpdateBody,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_rate_limit_15),
+):
+    """重命名/修改本人自定义题型"""
+    try:
+        qt = await question_service.update_question_type(db, user.id, type_id, body)
+    except ValueError as e:
+        msg = str(e)
+        code = 403 if "无权" in msg or "基础题型" in msg else 400
+        if "不存在" in msg:
+            code = 404
+        return ResponseModel(code=code, message=msg)
+    return ResponseModel(
+        message="题型已更新",
+        data={"question_type": QuestionTypeOut.from_orm_type(qt).model_dump()},
+    )
+
+
+@router.delete("/question-types/{type_id}", response_model=ResponseModel)
+async def delete_question_type(
+    request: Request,
+    type_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_rate_limit_15),
+):
+    """删除本人自定义题型（仍有题目引用时拒绝）"""
+    try:
+        await question_service.delete_question_type(db, user.id, type_id)
+    except ValueError as e:
+        msg = str(e)
+        code = 403 if "无权" in msg or "基础题型" in msg else 400
+        if "不存在" in msg:
+            code = 404
+        return ResponseModel(code=code, message=msg)
+    return ResponseModel(message="题型已删除")
 
 
 @router.get("/question-types/{question_type_id}/count", response_model=ResponseModel)
@@ -183,7 +248,10 @@ async def add_private_wrong(
     _rate_limit: None = Depends(check_rate_limit_15),
 ):
     """手动添加个人错题"""
-    result = await question_service.add_private_wrong(db, user_id, req)
+    try:
+        result = await question_service.add_private_wrong(db, user_id, req)
+    except ValueError as e:
+        return ResponseModel(code=400, message=str(e))
     if not result:
         return ResponseModel(code=500, message="添加失败")
     return ResponseModel(message="个人错题添加成功")
@@ -213,7 +281,10 @@ async def batch_add_private_wrong(
     _rate_limit: None = Depends(check_rate_limit_15),
 ):
     """批量添加个人错题（最多 50 条）"""
-    success_count = await question_service.batch_add_private_wrong(db, user_id, req)
+    try:
+        success_count = await question_service.batch_add_private_wrong(db, user_id, req)
+    except ValueError as e:
+        return ResponseModel(code=400, message=str(e))
     total = len(req.items)
     if success_count == 0:
         return ResponseModel(code=500, message="批量导入失败")

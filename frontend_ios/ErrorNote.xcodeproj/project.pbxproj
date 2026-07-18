@@ -7,18 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B00100000000000000000001 /* ErrorNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000001 /* ErrorNoteApp.swift */; };
+		B00100000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000001 /* AppDelegate.swift */; };
+		B00100000000000000000016 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000018 /* SceneDelegate.swift */; };
 		B00100000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000002 /* Models.swift */; };
 		B00100000000000000000003 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000003 /* APIClient.swift */; };
 		B00100000000000000000004 /* ErrorNoteRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000004 /* ErrorNoteRepository.swift */; };
 		B00100000000000000000005 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000005 /* Constants.swift */; };
 		B00100000000000000000006 /* ContentHtml.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000006 /* ContentHtml.swift */; };
 		B00100000000000000000007 /* ViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000007 /* ViewModels.swift */; };
-		B00100000000000000000008 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000008 /* Components.swift */; };
-		B00100000000000000000009 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000009 /* ContentView.swift */; };
-		B0010000000000000000000A /* ReviewSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000A /* ReviewSessionView.swift */; };
-		B0010000000000000000000B /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000B /* Sheets.swift */; };
-		B0010000000000000000000C /* WrongQuestionBankView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000C /* WrongQuestionBankView.swift */; };
+		B00100000000000000000008 /* UIHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000008 /* UIHelpers.swift */; };
+		B00100000000000000000009 /* MainSplitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000009 /* MainSplitViewController.swift */; };
+		B0010000000000000000000A /* ReviewSessionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000A /* ReviewSessionViewController.swift */; };
+		B0010000000000000000000B /* SheetsViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000B /* SheetsViewControllers.swift */; };
+		B0010000000000000000000C /* WrongQuestionBankViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000C /* WrongQuestionBankViewController.swift */; };
+		B00100000000000000000017 /* SidebarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000019 /* SidebarViewController.swift */; };
+		B00100000000000000000018 /* WrongQuestionCardCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000001A /* WrongQuestionCardCell.swift */; };
 		B0010000000000000000000D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F0010000000000000000000F /* Assets.xcassets */; };
 		B0010000000000000000000E /* LocalDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000010 /* LocalDatabase.swift */; };
 		B0010000000000000000000F /* LocalSeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00100000000000000000011 /* LocalSeedData.swift */; };
@@ -31,18 +34,21 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		F00100000000000000000001 /* ErrorNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorNoteApp.swift; sourceTree = "<group>"; };
+		F00100000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F00100000000000000000018 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		F00100000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		F00100000000000000000003 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		F00100000000000000000004 /* ErrorNoteRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorNoteRepository.swift; sourceTree = "<group>"; };
 		F00100000000000000000005 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		F00100000000000000000006 /* ContentHtml.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentHtml.swift; sourceTree = "<group>"; };
 		F00100000000000000000007 /* ViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels.swift; sourceTree = "<group>"; };
-		F00100000000000000000008 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		F00100000000000000000009 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		F0010000000000000000000A /* ReviewSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSessionView.swift; sourceTree = "<group>"; };
-		F0010000000000000000000B /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
-		F0010000000000000000000C /* WrongQuestionBankView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrongQuestionBankView.swift; sourceTree = "<group>"; };
+		F00100000000000000000008 /* UIHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIHelpers.swift; sourceTree = "<group>"; };
+		F00100000000000000000009 /* MainSplitViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainSplitViewController.swift; sourceTree = "<group>"; };
+		F0010000000000000000000A /* ReviewSessionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSessionViewController.swift; sourceTree = "<group>"; };
+		F0010000000000000000000B /* SheetsViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetsViewControllers.swift; sourceTree = "<group>"; };
+		F0010000000000000000000C /* WrongQuestionBankViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrongQuestionBankViewController.swift; sourceTree = "<group>"; };
+		F00100000000000000000019 /* SidebarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarViewController.swift; sourceTree = "<group>"; };
+		F0010000000000000000001A /* WrongQuestionCardCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrongQuestionCardCell.swift; sourceTree = "<group>"; };
 		F0010000000000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F0010000000000000000000E /* ErrorNote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ErrorNote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0010000000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -78,7 +84,8 @@
 		G00100000000000000000000002 /* ErrorNote */ = {
 			isa = PBXGroup;
 			children = (
-				F00100000000000000000001 /* ErrorNoteApp.swift */,
+				F00100000000000000000001 /* AppDelegate.swift */,
+				F00100000000000000000018 /* SceneDelegate.swift */,
 				F0010000000000000000000D /* Info.plist */,
 				F0010000000000000000000F /* Assets.xcassets */,
 				G00100000000000000000000004 /* Models */,
@@ -137,11 +144,13 @@
 		G00100000000000000000000008 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				F00100000000000000000008 /* Components.swift */,
-				F00100000000000000000009 /* ContentView.swift */,
-				F0010000000000000000000A /* ReviewSessionView.swift */,
-				F0010000000000000000000B /* Sheets.swift */,
-				F0010000000000000000000C /* WrongQuestionBankView.swift */,
+				F00100000000000000000009 /* MainSplitViewController.swift */,
+				F00100000000000000000019 /* SidebarViewController.swift */,
+				F0010000000000000000000C /* WrongQuestionBankViewController.swift */,
+				F0010000000000000000000A /* ReviewSessionViewController.swift */,
+				F0010000000000000000001A /* WrongQuestionCardCell.swift */,
+				F0010000000000000000000B /* SheetsViewControllers.swift */,
+				F00100000000000000000008 /* UIHelpers.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -219,18 +228,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B00100000000000000000001 /* ErrorNoteApp.swift in Sources */,
+				B00100000000000000000001 /* AppDelegate.swift in Sources */,
+				B00100000000000000000016 /* SceneDelegate.swift in Sources */,
 				B00100000000000000000002 /* Models.swift in Sources */,
 				B00100000000000000000003 /* APIClient.swift in Sources */,
 				B00100000000000000000004 /* ErrorNoteRepository.swift in Sources */,
 				B00100000000000000000005 /* Constants.swift in Sources */,
 				B00100000000000000000006 /* ContentHtml.swift in Sources */,
 				B00100000000000000000007 /* ViewModels.swift in Sources */,
-				B00100000000000000000008 /* Components.swift in Sources */,
-				B00100000000000000000009 /* ContentView.swift in Sources */,
-				B0010000000000000000000A /* ReviewSessionView.swift in Sources */,
-				B0010000000000000000000B /* Sheets.swift in Sources */,
-				B0010000000000000000000C /* WrongQuestionBankView.swift in Sources */,
+				B00100000000000000000008 /* UIHelpers.swift in Sources */,
+				B00100000000000000000009 /* MainSplitViewController.swift in Sources */,
+				B00100000000000000000017 /* SidebarViewController.swift in Sources */,
+				B0010000000000000000000A /* ReviewSessionViewController.swift in Sources */,
+				B0010000000000000000000B /* SheetsViewControllers.swift in Sources */,
+				B0010000000000000000000C /* WrongQuestionBankViewController.swift in Sources */,
+				B00100000000000000000018 /* WrongQuestionCardCell.swift in Sources */,
 				B0010000000000000000000E /* LocalDatabase.swift in Sources */,
 				B0010000000000000000000F /* LocalSeedData.swift in Sources */,
 				B00100000000000000000010 /* LocalDataSource.swift in Sources */,
@@ -305,8 +317,6 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ErrorNote/Info.plist;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -330,8 +340,6 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ErrorNote/Info.plist;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

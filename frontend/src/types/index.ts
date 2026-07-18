@@ -13,6 +13,8 @@ export interface QuestionType {
   description: string | null;
   sort_order: number;
   created_at: string | null;
+  user_id?: number | null;
+  is_custom?: boolean;
   question_count?: number;
 }
 

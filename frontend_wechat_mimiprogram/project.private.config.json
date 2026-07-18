@@ -1,0 +1,12 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "error-note-wechat",
+  "description": "错题管理系统微信小程序",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true
+  },
+  "compileType": "miniprogram"
+}

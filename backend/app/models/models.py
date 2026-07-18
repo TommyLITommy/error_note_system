@@ -31,11 +31,22 @@ class Subject(Base):
 
 
 class QuestionType(Base):
-    """题型表"""
+    """题型表
+
+    user_id IS NULL：种子基础题型（全员可见、只读）
+    user_id = 某用户：该用户的自定义题型（仅本人可见/可改删）
+    """
     __tablename__ = "question_types"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     subject_id = Column(Integer, ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False, comment="所属科目ID")
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+        comment="所属用户ID；空表示系统基础题型",
+    )
     name = Column(String(50), nullable=False, comment="题型名称")
     description = Column(Text, nullable=True, comment="题型描述")
     sort_order = Column(Integer, default=0, comment="排序字段")

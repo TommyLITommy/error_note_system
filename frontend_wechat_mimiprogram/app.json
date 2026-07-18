@@ -1,0 +1,40 @@
+{
+  "pages": [
+    "pages/bank/bank",
+    "pages/review/review",
+    "pages/filter/filter",
+    "pages/add/add",
+    "pages/export/export",
+    "pages/detail/detail"
+  ],
+  "window": {
+    "navigationBarTitleText": "错题管理系统",
+    "navigationBarBackgroundColor": "#1677ff",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#1677ff",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/bank/bank",
+        "text": "错题库",
+        "iconPath": "assets/bank.png",
+        "selectedIconPath": "assets/bank-active.png"
+      },
+      {
+        "pagePath": "pages/review/review",
+        "text": "错题复习",
+        "iconPath": "assets/review.png",
+        "selectedIconPath": "assets/review-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

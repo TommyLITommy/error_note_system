@@ -73,6 +73,10 @@ fun AppNavigation() {
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Bank.route
     var showReviewExportModal by remember { mutableStateOf(false) }
     var showBankExportModal by remember { mutableStateOf(false) }
+    var showCreateTypeDialog by remember { mutableStateOf(false) }
+    var renameTarget by remember { mutableStateOf<QuestionType?>(null) }
+    var deleteTarget by remember { mutableStateOf<QuestionType?>(null) }
+    var typeNameInput by remember { mutableStateOf("") }
 
     val isAdminUser = user?.isAdmin == true
 
@@ -171,7 +175,25 @@ fun AppNavigation() {
                 )
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                Text("题型筛选", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("题型筛选", style = MaterialTheme.typography.labelSmall)
+                    TextButton(
+                        onClick = {
+                            typeNameInput = ""
+                            showCreateTypeDialog = true
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp)
+                    ) { Text("新增", style = MaterialTheme.typography.labelSmall) }
+                }
+                Text(
+                    "基础只读 · 自定义仅本人",
+                    Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 if (typesLoading) {
                     CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp))
@@ -187,7 +209,12 @@ fun AppNavigation() {
                         QuestionTypeDrawerItem(
                             questionType = qt,
                             selected = selectedQuestionType == qt.id,
-                            onClick = { appViewModel.onQuestionTypeChange(qt.id) }
+                            onClick = { appViewModel.onQuestionTypeChange(qt.id) },
+                            onRename = {
+                                renameTarget = qt
+                                typeNameInput = qt.name
+                            },
+                            onDelete = { deleteTarget = qt }
                         )
                     }
                 }
@@ -285,21 +312,114 @@ fun AppNavigation() {
                 onDismiss = { showBankExportModal = false }
             )
         }
+
+        if (showCreateTypeDialog) {
+            AlertDialog(
+                onDismissRequest = { showCreateTypeDialog = false },
+                title = { Text("新增自定义题型") },
+                text = {
+                    OutlinedTextField(
+                        value = typeNameInput,
+                        onValueChange = { typeNameInput = it },
+                        label = { Text("名称") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val name = typeNameInput.trim()
+                        if (name.isNotEmpty()) {
+                            appViewModel.createQuestionType(name)
+                            showCreateTypeDialog = false
+                        }
+                    }) { Text("创建") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showCreateTypeDialog = false }) { Text("取消") }
+                }
+            )
+        }
+
+        renameTarget?.let { target ->
+            AlertDialog(
+                onDismissRequest = { renameTarget = null },
+                title = { Text("重命名题型") },
+                text = {
+                    OutlinedTextField(
+                        value = typeNameInput,
+                        onValueChange = { typeNameInput = it },
+                        label = { Text("名称") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val name = typeNameInput.trim()
+                        if (name.isNotEmpty()) {
+                            appViewModel.renameQuestionType(target.id, name)
+                            renameTarget = null
+                        }
+                    }) { Text("保存") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { renameTarget = null }) { Text("取消") }
+                }
+            )
+        }
+
+        deleteTarget?.let { target ->
+            AlertDialog(
+                onDismissRequest = { deleteTarget = null },
+                title = { Text("删除自定义题型") },
+                text = { Text("若仍有题目引用将无法删除") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        appViewModel.deleteQuestionType(target.id)
+                        deleteTarget = null
+                    }) { Text("删除") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { deleteTarget = null }) { Text("取消") }
+                }
+            )
+        }
     }
 }
 
-/** 题型菜单项，显示错题数量 Badge */
+/** 题型菜单项，显示错题数量 Badge；自定义题型可改删 */
 @Composable
 private fun QuestionTypeDrawerItem(
     questionType: QuestionType,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     NavigationDrawerItem(
         label = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(questionType.name)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(questionType.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (questionType.isCustom) {
+                        Text(
+                            "自定义",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                }
                 Badge { Text("${questionType.question_count ?: 0}") }
+                if (questionType.isCustom) {
+                    IconButton(onClick = onRename, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.Edit, "重命名", modifier = Modifier.size(16.dp))
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.Delete, "删除", modifier = Modifier.size(16.dp))
+                    }
+                }
             }
         },
         selected = selected,

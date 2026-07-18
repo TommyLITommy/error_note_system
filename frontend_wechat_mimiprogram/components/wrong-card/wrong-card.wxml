@@ -1,0 +1,27 @@
+<view class="card wrong-card">
+  <view class="row">
+    <text class="idx">第 {{displayIndex}} 题</text>
+    <text class="tag">{{difficultyLabel}}</text>
+    <text wx:if="{{item.subject_name}}" class="tag tag-purple">{{item.subject_name}}</text>
+    <text wx:if="{{item.question_type_name}}" class="tag">{{item.question_type_name}}</text>
+  </view>
+
+  <view class="title">{{preview}}</view>
+
+  <view wx:if="{{isPrivate && item.personal_note}}" class="note">
+    <view class="note-title">个人笔记</view>
+    <view>{{item.personal_note}}</view>
+  </view>
+
+  <view class="muted meta">
+    <text wx:if="{{isPrivate}}">来源：{{item.source || '-'}}</text>
+    <text wx:else>被收藏 {{item.total_collect_count || 0}} 次</text>
+  </view>
+
+  <view class="actions">
+    <button size="mini" class="btn-ghost" bindtap="onDetail">详情</button>
+    <button wx:if="{{showContribute}}" size="mini" class="btn-ghost" bindtap="onContribute">贡献</button>
+    <button wx:if="{{showCollect}}" size="mini" class="btn-ghost" bindtap="onCollect">划归</button>
+    <button wx:if="{{showDelete}}" size="mini" class="btn-danger" bindtap="onDelete">删除</button>
+  </view>
+</view>
