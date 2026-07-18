@@ -6,6 +6,8 @@ from collections import defaultdict
 import time
 from typing import Dict, List
 
+from app.config.settings import get_settings
+
 
 class SimpleLimiter:
     """基于内存的简单IP限流器"""
@@ -52,10 +54,16 @@ def get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _rate_limit_enabled() -> bool:
+    return get_settings().RATE_LIMIT_ENABLED
+
+
 # ========== 可直接作为 Depends 使用的限流函数 ==========
 
 async def check_rate_limit_40(request: Request):
     """40次/分钟限流 - 用于查询接口"""
+    if not _rate_limit_enabled():
+        return
     ip = get_client_ip(request)
     if not limiter.is_allowed(ip, 40):
         raise HTTPException(
@@ -66,6 +74,8 @@ async def check_rate_limit_40(request: Request):
 
 async def check_rate_limit_15(request: Request):
     """15次/分钟限流 - 用于写操作接口"""
+    if not _rate_limit_enabled():
+        return
     ip = get_client_ip(request)
     if not limiter.is_allowed(ip, 15):
         raise HTTPException(
@@ -76,6 +86,8 @@ async def check_rate_limit_15(request: Request):
 
 async def check_rate_limit_30(request: Request):
     """30次/分钟限流 - 用于导出接口"""
+    if not _rate_limit_enabled():
+        return
     ip = get_client_ip(request)
     if not limiter.is_allowed(ip, 30):
         raise HTTPException(

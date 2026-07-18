@@ -15,6 +15,7 @@ import {
   EyeInvisibleOutlined,
   ClockCircleOutlined,
   FilePdfOutlined,
+  ReadOutlined,
 } from '@ant-design/icons'
 import { getPrivateWrongList, getPublicWrongList } from '../api/questions'
 import { useQuestionFilter } from '../contexts/QuestionFilterContext'
@@ -171,7 +172,7 @@ const ReviewSession: React.FC = () => {
 
   if (!selectedSubject) {
     return (
-      <div className="bg-white rounded-lg shadow-sm p-6 min-h-[calc(100vh-48px)]">
+      <div className="page-container">
         <Empty description="请先在左侧选择科目" className="py-20" />
       </div>
     )
@@ -181,14 +182,19 @@ const ReviewSession: React.FC = () => {
     <div
       ref={containerRef}
       tabIndex={-1}
-      className="bg-white rounded-lg shadow-sm p-6 min-h-[calc(100vh-48px)] outline-none"
+      className="page-container outline-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-1">错题复习</h1>
-          <p className="text-sm text-gray-500">
-            空格显示/隐藏答案 · ← → 切换题目 · 换题后计时自动归零
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="page-header-icon">
+            <ReadOutlined />
+          </div>
+          <div>
+            <h1 className="page-title">错题复习</h1>
+            <p className="page-subtitle">
+              空格显示/隐藏答案 · ← → 切换题目 · 换题后计时自动归零
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {!isAdmin ? (
@@ -254,7 +260,7 @@ const ReviewSession: React.FC = () => {
               )}
             </div>
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-2 text-lg font-mono text-blue-600">
+              <span className="review-timer">
                 <ClockCircleOutlined />
                 {timerText}
               </span>
@@ -271,8 +277,8 @@ const ReviewSession: React.FC = () => {
           <Progress percent={progressPercent} showInfo={false} className="mb-4" />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[420px]">
-            <section className="border border-gray-200 rounded-lg p-6 bg-slate-50 flex flex-col">
-              <h2 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+            <section className="review-panel border border-slate-200 bg-gradient-to-b from-indigo-50/60 to-white p-6 flex flex-col">
+              <h2 className="text-sm font-semibold text-indigo-400 mb-3 uppercase tracking-wider">
                 题目
               </h2>
               <div className="flex-1 text-lg text-gray-900">
@@ -280,21 +286,25 @@ const ReviewSession: React.FC = () => {
               </div>
               {'personal_note' in (current || {}) &&
                 (current as UserPrivateWrong)?.personal_note && (
-                  <div className="mt-4 bg-yellow-50 p-3 rounded border-l-4 border-yellow-400 text-sm">
-                    <span className="font-semibold text-yellow-700">笔记：</span>
+                  <div className="mt-4 rounded-xl border-l-4 border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50/50 p-3 text-sm">
+                    <span className="font-semibold text-amber-700">笔记：</span>
                     {(current as UserPrivateWrong).personal_note}
                   </div>
                 )}
             </section>
 
             <section
-              className={`border rounded-lg p-6 flex flex-col transition-colors ${
+              className={`review-panel border p-6 flex flex-col transition-all duration-300 ${
                 showAnswer
-                  ? 'border-green-300 bg-green-50'
-                  : 'border-dashed border-gray-300 bg-gray-100'
+                  ? 'border-emerald-300 bg-gradient-to-b from-emerald-50/80 to-white'
+                  : 'border-dashed border-slate-300 bg-slate-50'
               }`}
             >
-              <h2 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+              <h2
+                className={`text-sm font-semibold mb-3 uppercase tracking-wider ${
+                  showAnswer ? 'text-emerald-500' : 'text-slate-400'
+                }`}
+              >
                 答案与解析
               </h2>
               {showAnswer ? (
@@ -302,7 +312,7 @@ const ReviewSession: React.FC = () => {
                   <div>
                     <div className="text-xs text-gray-500 mb-1">答案</div>
                     {current?.answer ? (
-                      <HtmlContent content={current.answer} className="text-base text-green-800" />
+                      <HtmlContent content={current.answer} className="text-base text-emerald-800" />
                     ) : (
                       <span className="text-gray-500">（暂无答案）</span>
                     )}

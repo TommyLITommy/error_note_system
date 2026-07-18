@@ -53,7 +53,7 @@ const WrongQuestionCard: React.FC<WrongQuestionCardProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Tooltip title={`题库题目 ID：${item.question_id}`}>
-              <span className="text-gray-600 text-sm font-medium tabular-nums">
+              <span className="text-slate-700 text-sm font-semibold tabular-nums">
                 第 {displayIndex} 题
               </span>
             </Tooltip>
@@ -150,8 +150,8 @@ const WrongQuestionCard: React.FC<WrongQuestionCardProps> = ({
       </div>
 
       {isPrivate && privateItem?.personal_note && (
-        <div className="bg-yellow-50 p-2 rounded border-l-4 border-yellow-400 mb-2">
-          <div className="text-xs text-yellow-600 mb-1 font-bold">个人笔记</div>
+        <div className="mb-3 rounded-xl border-l-4 border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50/50 p-3">
+          <div className="text-xs text-amber-600 mb-1 font-bold">个人笔记</div>
           <div className="text-sm text-gray-700">{privateItem.personal_note}</div>
         </div>
       )}

@@ -6,6 +6,8 @@ import {
   ReloadOutlined,
   BookOutlined,
   FilePdfOutlined,
+  DatabaseOutlined,
+  PlayCircleOutlined,
 } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import WrongQuestionCard from '../components/WrongQuestionCard'
@@ -31,7 +33,10 @@ const TabCountBadge: React.FC<{ count: number }> = ({ count }) => (
     count={count}
     overflowCount={999}
     showZero
-    style={{ backgroundColor: '#1677ff' }}
+    style={{
+      background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+      boxShadow: '0 2px 8px -2px rgba(99, 102, 241, 0.55)',
+    }}
   />
 )
 
@@ -378,14 +383,24 @@ const WrongQuestionBank: React.FC = () => {
   const tabItems = isAdmin ? [publicTab] : [privateTab, publicTab]
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 min-h-[calc(100vh-48px)]">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">
-          {isAdmin ? '公共错题库' : '错题库中心'}
-        </h1>
-        <div className="flex gap-2">
+    <div className="page-container">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-4">
+          <div className="page-header-icon">
+            <DatabaseOutlined />
+          </div>
+          <div>
+            <h1 className="page-title">{isAdmin ? '公共错题库' : '错题库中心'}</h1>
+            <p className="page-subtitle">
+              {isAdmin
+                ? '维护与整理全站共享的公共错题'
+                : '收录每一道错题，让复习有的放矢'}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
           <Link to="/review">
-            <Button type="default">开始复习</Button>
+            <Button icon={<PlayCircleOutlined />}>开始复习</Button>
           </Link>
           <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
             刷新数据

@@ -252,7 +252,7 @@ const AddQuestionModal: React.FC<AddQuestionModalProps> = ({
   const handleBatchFormSubmit = async () => {
     try {
       const values = await batchForm.validateFields()
-      const items = (values.items as BatchQuestionDraft[]).filter((i) => stripHtml(i.title))
+      const items = (values.items as BatchQuestionDraft[]).filter((i) => plainTextPreview(i.title))
       submitBatchItems(items)
     } catch {
       message.warning('请完善列表中的题目内容')

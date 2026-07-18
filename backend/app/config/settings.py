@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     # CORS配置
     ALLOW_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
 
-    # 限流配置
+    # 限流配置（开发阶段默认关闭；生产可设 RATE_LIMIT_ENABLED=true）
+    RATE_LIMIT_ENABLED: bool = False
     RATE_LIMIT_GENERAL: str = "40/minute"
     RATE_LIMIT_WRITE: str = "15/minute"
     RATE_LIMIT_EXPORT: str = "3/minute"

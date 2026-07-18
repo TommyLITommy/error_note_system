@@ -248,83 +248,107 @@ const Sidebar: React.FC<SidebarProps> = ({
       collapsible
       collapsed={collapsed}
       width={280}
-      className="bg-white border-r border-gray-200 min-h-screen"
+      className="app-sider"
     >
-      <UserSwitcher collapsed={collapsed} />
-
-      <div className="p-4 border-b border-gray-200">
-        {!collapsed && (
-          <>
-            <div className="flex items-center mb-3">
-              <BookOutlined className="text-blue-600 text-lg mr-2" />
-              <span className="font-bold text-gray-800">错题管理系统</span>
+      {/* 品牌区 */}
+      <div className="px-4 pt-5 pb-4">
+        {!collapsed ? (
+          <div className="flex items-center gap-3 px-1">
+            <div className="brand-logo">
+              <BookOutlined />
             </div>
-            <Select
-              value={selectedSubject || undefined}
-              onChange={handleSubjectChange}
-              className="w-full"
-              placeholder="选择科目"
-            >
-              {subjects.map((s) => (
-                <Option key={s.id} value={s.id}>
-                  {s.icon} {s.name}
-                </Option>
-              ))}
-            </Select>
-          </>
-        )}
-        {collapsed && (
-          <div className="flex justify-center">
-            <BookOutlined className="text-blue-600 text-xl" />
-          </div>
-        )}
-      </div>
-
-      <div className="flex justify-end px-2 py-1">
-        {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
-          className: 'trigger text-gray-500 cursor-pointer hover:text-blue-600',
-          onClick: () => onCollapse(!collapsed),
-        })}
-      </div>
-
-      {!collapsed && (
-        <Menu
-          mode="inline"
-          selectedKeys={[navKey]}
-          onClick={({ key }) => navigate(key === 'review' ? '/review' : '/')}
-          items={navItems}
-          className="border-0 border-b border-gray-100"
-        />
-      )}
-
-      <div className="px-2">
-        {!collapsed && (
-          <div className="flex items-center justify-between text-xs text-gray-400 px-4 py-2">
-            <span>题型筛选</span>
-            <Button
-              type="link"
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={openCreateModal}
-              className="px-0"
-            >
-              新增
-            </Button>
-          </div>
-        )}
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <Spin size="small" />
+            <div className="min-w-0">
+              <div className="brand-title">错题管理系统</div>
+              <div className="brand-sub">Error Notebook</div>
+            </div>
           </div>
         ) : (
+          <div className="flex justify-center">
+            <div className="brand-logo">
+              <BookOutlined />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <UserSwitcher collapsed={collapsed} />
+
+      {!collapsed && (
+        <div className="px-4 pb-1">
+          <div className="px-1 pb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            当前科目
+          </div>
+          <Select
+            value={selectedSubject || undefined}
+            onChange={handleSubjectChange}
+            className="w-full"
+            size="large"
+            placeholder="选择科目"
+          >
+            {subjects.map((s) => (
+              <Option key={s.id} value={s.id}>
+                {s.icon} {s.name}
+              </Option>
+            ))}
+          </Select>
+        </div>
+      )}
+
+      {!collapsed && (
+        <>
+          <div className="px-5 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            功能导航
+          </div>
           <Menu
             mode="inline"
-            selectedKeys={selectedTypeKeys}
-            onClick={({ key }) => onQuestionTypeChange(parseInt(key, 10))}
-            items={typeMenuItems}
+            selectedKeys={[navKey]}
+            onClick={({ key }) => navigate(key === 'review' ? '/review' : '/')}
+            items={navItems}
             className="border-0"
           />
-        )}
+        </>
+      )}
+
+      {!collapsed && (
+        <div className="flex items-center justify-between pl-5 pr-3 pt-4 pb-1">
+          <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            题型筛选
+          </span>
+          <Button
+            type="link"
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={openCreateModal}
+            className="px-0"
+          >
+            新增
+          </Button>
+        </div>
+      )}
+
+      <div className="pb-2">
+        {!collapsed &&
+          (loading ? (
+            <div className="flex justify-center py-8">
+              <Spin size="small" />
+            </div>
+          ) : (
+            <Menu
+              mode="inline"
+              selectedKeys={selectedTypeKeys}
+              onClick={({ key }) => onQuestionTypeChange(parseInt(key, 10))}
+              items={typeMenuItems}
+              className="border-0"
+            />
+          ))}
+      </div>
+
+      <div className="mt-auto flex justify-end border-t border-slate-100 px-4 py-3">
+        {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
+          className:
+            'trigger text-base text-slate-400 cursor-pointer transition-colors hover:text-indigo-500',
+          onClick: () => onCollapse(!collapsed),
+        })}
       </div>
 
       <Modal

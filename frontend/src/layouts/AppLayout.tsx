@@ -27,7 +27,7 @@ const AppLayoutInner: React.FC = () => {
         onCollapse={setCollapsed}
       />
       <Layout>
-        <Content className="p-6 bg-gray-50">
+        <Content className="p-6">
           <Outlet />
         </Content>
       </Layout>

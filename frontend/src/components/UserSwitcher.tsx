@@ -1,5 +1,5 @@
 import React from 'react'
-import { Select, Tag, Spin } from 'antd'
+import { Select, Spin } from 'antd'
 import { UserOutlined, CrownOutlined } from '@ant-design/icons'
 import { useAuth } from '../contexts/AuthContext'
 import { AUTH_TOKEN_KEY, USER_ACCOUNTS } from '../constants/users'
@@ -8,36 +8,50 @@ import { getAuthToken } from '../utils/request'
 const UserSwitcher: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => {
   const { user, loading, switchToken } = useAuth()
   const currentToken = localStorage.getItem(AUTH_TOKEN_KEY) || getAuthToken()
+  const isAdmin = user?.role === 'admin'
 
   if (collapsed) {
     return (
-      <div className="flex justify-center py-2">
-        {user?.role === 'admin' ? (
-          <CrownOutlined className="text-amber-500" title={user.username} />
-        ) : (
-          <UserOutlined className="text-blue-500" title={user?.username} />
-        )}
+      <div className="flex justify-center px-3 pb-3">
+        <div
+          className={`user-avatar ${isAdmin ? 'user-avatar--admin' : ''}`}
+          title={user?.username}
+        >
+          {isAdmin ? <CrownOutlined /> : <UserOutlined />}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="px-3 py-3 border-b border-gray-200 bg-slate-50">
-      <div className="text-xs text-gray-500 mb-1.5">当前账号</div>
+    <div className="mx-3 mb-3 rounded-2xl border border-indigo-100/80 bg-gradient-to-br from-indigo-50/90 to-violet-50/70 p-3 shadow-sm">
+      <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+        当前账号
+      </div>
       {loading ? (
-        <Spin size="small" />
+        <div className="py-1">
+          <Spin size="small" />
+        </div>
       ) : (
-        <div className="flex items-center gap-2 mb-2">
-          {user?.role === 'admin' ? (
-            <Tag color="gold" icon={<CrownOutlined />}>
-              管理员
-            </Tag>
-          ) : (
-            <Tag color="blue" icon={<UserOutlined />}>
-              访客
-            </Tag>
-          )}
-          <span className="text-sm font-medium text-gray-700">{user?.username}</span>
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <div className={`user-avatar ${isAdmin ? 'user-avatar--admin' : ''}`}>
+            {isAdmin ? <CrownOutlined /> : (user?.username?.[0] ?? <UserOutlined />)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-semibold text-slate-800">
+              {user?.username}
+            </div>
+            <div
+              className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-medium ${
+                isAdmin
+                  ? 'bg-amber-100/80 text-amber-600'
+                  : 'bg-indigo-100/80 text-indigo-600'
+              }`}
+            >
+              {isAdmin ? <CrownOutlined /> : <UserOutlined />}
+              {isAdmin ? '管理员' : '访客'}
+            </div>
+          </div>
         </div>
       )}
       <Select
